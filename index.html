@@ -3,36 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PULSE — Security Engineer & Bug Bounty Researcher</title>
-  <meta name="description" content="Pulse — Independent Security Engineer & Bug Bounty Researcher specializing in web application security, API exploitation, authentication flaws, and responsible disclosure." />
+  <title>Pulse — Security Engineer &amp; Bug Bounty Researcher</title>
+  <meta name="description" content="Pulse — Independent Security Engineer & Bug Bounty Researcher. 504 validated vulnerabilities (44 Critical, 203 High) reported across private programs under NDA." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    @property --border-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-
     :root {
-      --bg: #010308;
-      --glass: rgba(4, 10, 24, 0.68);
-      --glass-strong: rgba(3, 8, 20, 0.84);
-      --border: rgba(59, 130, 246, 0.26);
-      --border-strong: rgba(56, 189, 248, 0.55);
-      --text: #f1f6ff;
-      --text-sec: #a9c0e6;
-      --text-muted: #6480ad;
+      --bg: #02050c;
+      --bg-elevated: #060d1c;
+      --bg-card: rgba(7, 14, 30, 0.88);
+      --bg-card-hover: rgba(10, 20, 42, 0.94);
+      --border: rgba(59, 130, 246, 0.18);
+      --border-hover: rgba(56, 189, 248, 0.45);
+      --text: #f3f7ff;
+      --text-sec: #9fb3d4;
+      --text-muted: #647aa0;
 
-      /* Strictly Black + Blue Palette */
-      --blue-bright: #00d4ff;
-      --blue-neon: #3b82f6;
-      --blue-royal: #1d4ed8;
-      --blue-ice: #93c5fd;
-      --blue-pale: #dbeafe;
-      --radius: 20px;
-      --max-w: 1180px;
+      /* Strictly Black + Precision Blue Palette */
+      --blue-bright: #38bdf8;
+      --blue-electric: #0ea5e9;
+      --blue-core: #2563eb;
+      --blue-vivid: #3b82f6;
+      --blue-ice: #bfdbfe;
+      --radius: 14px;
+      --max-w: 1140px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,90 +35,96 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(29, 78, 216, 0.22), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 85% 25%, rgba(14, 165, 233, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 15% 80%, rgba(37, 99, 235, 0.10), transparent 60%);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.62;
+      line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     h1, h2, h3, .display { font-family: 'Space Grotesk', sans-serif; }
-    .cyber-font { font-family: 'Orbitron', 'Space Grotesk', sans-serif; }
     code, .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
     a { color: inherit; text-decoration: none; }
 
-    /* Custom Neon Blue SVG Cursor (always visible!) */
-    html, body {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 L22 12 L13 15 L10 24 Z' fill='%2300d4ff' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, crosshair;
-    }
-
-    a, button, .holo-card, .platform-item, .stat-card, .step-card, [role="button"] {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3 L22 12 L13 15 L10 24 Z' fill='%232563eb' stroke='%23dbeafe' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, pointer;
-    }
-
-    /* Full-Screen 3D Black & Blue Galaxy Canvas */
-    #galaxyCanvas {
+    /* Single Ultra-Fast GPU-Composited Deep-Space Canvas */
+    #spaceCanvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -2;
-      display: block;
-      background: radial-gradient(ellipse at 50% 45%, #061433 0%, #020714 55%, #000205 100%);
-    }
-
-    /* Pure Blue Deep-Space Nebula Mist */
-    .nebula-overlay {
-      position: fixed;
-      inset: -15%;
+      width: 100%;
+      height: 100%;
       z-index: -1;
       pointer-events: none;
-      background:
-        radial-gradient(circle at 22% 24%, rgba(37, 99, 235, 0.24), transparent 44%),
-        radial-gradient(circle at 78% 22%, rgba(0, 212, 255, 0.16), transparent 42%),
-        radial-gradient(circle at 62% 80%, rgba(29, 78, 216, 0.22), transparent 45%),
-        radial-gradient(circle at 24% 78%, rgba(59, 130, 246, 0.14), transparent 40%);
-      filter: blur(48px);
-      animation: nebulaDrift 18s ease-in-out infinite alternate;
-      mix-blend-mode: screen;
+      display: block;
     }
 
-    @keyframes nebulaDrift {
-      0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-      50%  { transform: translate(3%, -3%) rotate(4deg) scale(1.08); }
-      100% { transform: translate(-3%, 3%) rotate(-3deg) scale(1.03); }
-    }
-
-    /* Foreground Cursor Halo + Click FX Canvas */
-    #fxCanvas {
+    /* GPU-Only Precision Reticle (uses transform: translate3d ONLY — zero layout/paint cost) */
+    #cursorRing {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 9999;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
       pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: width 0.18s ease, height 0.18s ease, margin 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
     }
 
-    /* Electric Blue Scroll Progress */
+    #cursorRing.hover {
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
+      border-color: #ffffff;
+    }
+
+    #cursorRing.down {
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border-color: var(--blue-bright);
+    }
+
+    /* Clean GPU Sonar Ripple on Click */
+    .pulse-ping {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      border: 1.5px solid var(--blue-bright);
+      pointer-events: none;
+      z-index: 9998;
+      will-change: transform, opacity;
+      animation: sonarPing 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sonarPing {
+      0%   { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(7.5); opacity: 0; }
+    }
+
+    /* Top Scroll Indicator (transform: scaleX — 100% GPU composited) */
     .scroll-bar {
       position: fixed;
-      top: 0; left: 0;
-      height: 3.5px;
-      width: 0%;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
       z-index: 300;
-      background: linear-gradient(90deg, var(--blue-royal), var(--blue-neon), var(--blue-bright), var(--blue-pale), var(--blue-neon));
-      background-size: 220% 100%;
-      animation: shimmerMove 3s linear infinite;
-      box-shadow: 0 0 18px var(--blue-bright), 0 0 28px var(--blue-neon);
-    }
-
-    @keyframes shimmerMove {
-      0%   { background-position: 0% 50%; }
-      100% { background-position: 220% 50%; }
-    }
-
-    @keyframes spinBorder {
-      to { --border-angle: 360deg; }
+      background: linear-gradient(90deg, var(--blue-core), var(--blue-bright));
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
     }
 
     .container {
@@ -133,626 +134,357 @@
       padding: 0 24px;
     }
 
-    /* Sticky Glass Header */
+    /* Crisp Header (solid dark surface — zero backdrop-filter FPS hit) */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(1, 4, 12, 0.74);
-      border-bottom: 1px solid rgba(59, 130, 246, 0.28);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      background: rgba(2, 5, 12, 0.92);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 74px;
+      height: 68px;
       gap: 16px;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.2rem;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 1.08rem;
       letter-spacing: 0.08em;
     }
 
-    .brand-orb {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(29, 78, 216, 0.35));
-      border: 1.5px solid rgba(0, 212, 255, 0.7);
-      box-shadow: 0 0 24px rgba(0, 212, 255, 0.4), inset 0 0 14px rgba(37, 99, 235, 0.45);
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
     }
 
-    .brand-orb svg { width: 26px; height: 26px; }
+    .brand-mark svg { width: 20px; height: 20px; }
     .ecg {
       fill: none;
-      stroke: url(#pulseBeam);
-      stroke-width: 2.6;
+      stroke: var(--blue-bright);
+      stroke-width: 2.2;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 80;
-      stroke-dashoffset: 80;
-      animation: ecgBeat 2s ease-in-out infinite;
-      filter: drop-shadow(0 0 6px var(--blue-bright));
-    }
-
-    @keyframes ecgBeat {
-      0%   { stroke-dashoffset: 80; }
-      45%  { stroke-dashoffset: 0; }
-      75%  { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -80; }
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       gap: 28px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 500;
       color: var(--text-sec);
     }
 
-    .nav-links a {
-      position: relative;
-      padding: 4px 0;
-      transition: color 0.2s ease;
-    }
+    .nav-links a { transition: color 0.18s ease; }
+    .nav-links a:hover { color: #ffffff; }
 
-    .nav-links a::after {
-      content: "";
-      position: absolute;
-      left: 0; bottom: -2px;
-      width: 0; height: 2px;
-      background: linear-gradient(90deg, var(--blue-neon), var(--blue-bright), #fff);
-      transition: width 0.25s ease;
-      box-shadow: 0 0 10px var(--blue-bright);
-    }
-
-    .nav-links a:hover { color: #fff; }
-    .nav-links a:hover::after { width: 100%; }
-
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    .warp-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(59, 130, 246, 0.55);
-      background: rgba(29, 78, 216, 0.22);
-      color: var(--blue-pale);
-      font-size: 0.78rem;
-      font-weight: 700;
-      transition: all 0.22s ease;
-      box-shadow: 0 0 18px rgba(37, 99, 235, 0.28);
-    }
-
-    .warp-btn:hover {
-      border-color: var(--blue-bright);
-      color: #fff;
-      box-shadow: 0 0 24px rgba(0, 212, 255, 0.5);
-      transform: translateY(-1px);
-    }
-
-    .warp-btn.hyper {
-      background: linear-gradient(95deg, var(--blue-royal), var(--blue-neon), var(--blue-bright));
-      color: #020814;
-      border-color: transparent;
-      box-shadow: 0 0 28px rgba(0, 212, 255, 0.65);
-    }
-
-    /* Electric Blue Buttons */
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
-      border-radius: 13px;
-      font-weight: 700;
-      font-size: 0.93rem;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
       border: 1px solid transparent;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .btn::after {
-      content: "";
-      position: absolute;
-      top: 0; left: -120%;
-      width: 80%; height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
-      transform: skewX(-22deg);
-      transition: left 0.55s ease;
-    }
-
-    .btn:hover::after { left: 140%; }
-    .btn:hover { transform: translateY(-3px) scale(1.015); }
+    .btn:hover { transform: translateY(-1px); }
     .btn:active { transform: translateY(0); }
 
     .btn-primary {
-      background: linear-gradient(105deg, var(--blue-royal), var(--blue-neon), var(--blue-bright), var(--blue-neon));
-      background-size: 240% 100%;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
-      animation: shimmerMove 4.5s linear infinite;
-      box-shadow: 0 0 28px rgba(0, 212, 255, 0.35), 0 0 44px rgba(37, 99, 235, 0.35);
+      border-color: rgba(96, 165, 250, 0.45);
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.48);
     }
 
     .btn-secondary {
-      background: rgba(3, 10, 26, 0.78);
-      color: #fff;
-      border: 1.5px solid rgba(59, 130, 246, 0.55);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+      background: rgba(8, 16, 34, 0.9);
+      color: var(--text);
+      border-color: rgba(59, 130, 246, 0.32);
     }
 
     .btn-secondary:hover {
       border-color: var(--blue-bright);
-      box-shadow: 0 0 28px rgba(0, 212, 255, 0.42);
+      background: rgba(14, 26, 54, 0.95);
     }
 
-    .btn-sm { padding: 8px 15px; font-size: 0.84rem; border-radius: 10px; }
+    .btn-sm { padding: 8px 15px; font-size: 0.84rem; border-radius: 8px; }
 
     /* Hero */
-    .hero { padding: 76px 0 36px; position: relative; }
+    .hero { padding: 72px 0 48px; }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.95fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 44px;
       align-items: center;
     }
 
-    .status-pill {
+    .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
+      gap: 9px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(29, 78, 216, 0.28), rgba(0, 212, 255, 0.18));
-      border: 1px solid rgba(0, 212, 255, 0.55);
-      color: var(--blue-pale);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 22px;
-      box-shadow: 0 0 26px rgba(0, 212, 255, 0.22);
-      backdrop-filter: blur(10px);
-      animation: gentleBob 4.2s ease-in-out infinite;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--blue-ice);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 20px;
     }
 
-    .ping-dot {
-      width: 9px; height: 9px;
+    .status-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--blue-bright);
-      position: relative;
-      box-shadow: 0 0 12px var(--blue-bright);
-    }
-
-    .ping-dot::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 2px solid var(--blue-bright);
-      animation: pingRing 1.6s cubic-bezier(0,0,0.2,1) infinite;
-    }
-
-    @keyframes pingRing {
-      0% { transform: scale(0.5); opacity: 1; }
-      100% { transform: scale(2.4); opacity: 0; }
-    }
-
-    @keyframes gentleBob {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-5px); }
+      box-shadow: 0 0 8px var(--blue-bright);
     }
 
     h1 {
-      font-size: clamp(2.65rem, 5.2vw, 4.25rem);
-      font-weight: 800;
-      line-height: 1.03;
-      letter-spacing: -0.04em;
-      margin-bottom: 22px;
-      text-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+      font-size: clamp(2.5rem, 4.8vw, 3.85rem);
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      margin-bottom: 20px;
     }
 
-    .blue-gradient-text {
-      background: linear-gradient(95deg, #ffffff 0%, var(--blue-bright) 35%, var(--blue-neon) 68%, var(--blue-ice) 100%);
-      background-size: 240% auto;
+    .accent-text {
+      background: linear-gradient(95deg, #ffffff 0%, var(--blue-bright) 55%, var(--blue-vivid) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: shimmerMove 5s linear infinite;
-      filter: drop-shadow(0 0 24px rgba(0, 212, 255, 0.32));
     }
 
     .hero-sub {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       color: var(--text-sec);
-      max-width: 575px;
-      margin-bottom: 30px;
+      max-width: 550px;
+      margin-bottom: 28px;
     }
 
-    .hero-sub strong {
-      color: #fff;
-      text-shadow: 0 0 14px rgba(0, 212, 255, 0.55);
-    }
+    .hero-sub strong { color: #ffffff; font-weight: 600; }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 26px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
-    .trust-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .trust-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(4, 12, 30, 0.75);
-      border: 1px solid rgba(59, 130, 246, 0.38);
-      font-size: 0.8rem;
-      color: var(--blue-pale);
-      backdrop-filter: blur(8px);
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
     }
 
-    .trust-chip:nth-child(1) { animation: gentleBob 4.6s ease-in-out infinite; }
-    .trust-chip:nth-child(2) { animation: gentleBob 5.1s ease-in-out 0.4s infinite; }
-    .trust-chip:nth-child(3) { animation: gentleBob 4.8s ease-in-out 0.8s infinite; }
-    .trust-chip b { color: var(--blue-bright); }
+    .meta-strip span { display: inline-flex; align-items: center; gap: 6px; }
+    .meta-strip b { color: var(--blue-bright); font-weight: 600; }
 
-    /* Spinning Electric-Blue Conic-Gradient Holographic Terminal Card */
-    .orbital-stage {
-      position: relative;
-      animation: floatCard 6s ease-in-out infinite;
-    }
-
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-10px); }
-    }
-
-    .orbit-ring {
-      position: absolute;
-      inset: -24px;
-      border-radius: 34px;
-      border: 1px dashed rgba(0, 212, 255, 0.28);
-      pointer-events: none;
-      animation: pulseRingGlow 4s ease-in-out infinite alternate;
-    }
-
-    @keyframes pulseRingGlow {
-      0%   { opacity: 0.3; transform: scale(0.99); }
-      100% { opacity: 0.85; transform: scale(1.015); }
-    }
-
-    .neon-shell {
-      position: relative;
-      border-radius: 22px;
-      padding: 2px;
-      background: conic-gradient(from var(--border-angle), #020817, var(--blue-royal), var(--blue-bright), #ffffff, var(--blue-neon), #020817);
-      animation: spinBorder 4.2s linear infinite;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 42px rgba(37, 99, 235, 0.38), 0 0 24px rgba(0, 212, 255, 0.24);
-    }
-
-    .term-panel {
-      background: rgba(2, 6, 16, 0.92);
-      backdrop-filter: blur(18px);
-      border-radius: 20px;
+    /* Executive Record Dossier Card (Hero Right) */
+    .dossier-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    .term-top {
+    .dossier-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 13px 18px;
-      background: linear-gradient(90deg, rgba(29, 78, 216, 0.16), rgba(0, 212, 255, 0.12), rgba(29, 78, 216, 0.16));
-      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+      background: rgba(15, 29, 60, 0.55);
+      border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
       color: var(--text-sec);
     }
 
-    .term-dots { display: flex; gap: 7px; }
-    .term-dots span { width: 10px; height: 10px; border-radius: 50%; }
-    .term-dots span:nth-child(1) { background: #1d4ed8; box-shadow: 0 0 8px #1d4ed8; }
-    .term-dots span:nth-child(2) { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
-    .term-dots span:nth-child(3) { background: #00d4ff; box-shadow: 0 0 10px #00d4ff; }
+    .dossier-badge {
+      color: var(--blue-bright);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-    .term-body {
+    .dossier-body {
       padding: 20px;
-      font-size: 0.82rem;
-      min-height: 310px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: grid;
       gap: 14px;
+      font-size: 0.83rem;
     }
 
-    .term-stream {
+    .kv-list { display: grid; gap: 10px; }
+
+    .kv-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 225px;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.12);
     }
 
-    .t-line {
-      opacity: 0;
-      transform: translateX(-8px);
-      animation: slideLine 0.35s ease forwards;
-      word-break: break-word;
-    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-key { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .kv-val { color: #ffffff; font-weight: 600; text-align: right; }
+    .kv-val.accent { color: var(--blue-bright); }
 
-    @keyframes slideLine { to { opacity: 1; transform: translateX(0); } }
-
-    .c-bright { color: var(--blue-bright); font-weight: 700; }
-    .c-ice { color: var(--blue-ice); font-weight: 600; }
-    .c-white { color: #ffffff; font-weight: 700; }
-    .c-neon { color: var(--blue-neon); font-weight: 600; }
-
-    .cursor {
-      display: inline-block;
-      width: 9px; height: 15px;
-      background: var(--blue-bright);
-      box-shadow: 0 0 12px var(--blue-bright);
-      vertical-align: middle;
-      margin-left: 4px;
-      animation: blink 0.9s step-end infinite;
-    }
-
-    @keyframes blink { 50% { opacity: 0; } }
-
-    .term-foot {
+    .dossier-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 13px;
-      border-top: 1px dashed rgba(0, 212, 255, 0.3);
+      padding: 13px 20px;
+      background: rgba(4, 9, 20, 0.75);
+      border-top: 1px solid var(--border);
       flex-wrap: wrap;
     }
 
     .chip-btn {
-      background: rgba(37, 99, 235, 0.2);
-      border: 1px solid rgba(0, 212, 255, 0.5);
-      color: var(--blue-pale);
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: var(--blue-ice);
       padding: 6px 12px;
-      border-radius: 9px;
+      border-radius: 7px;
       font-size: 0.76rem;
-      font-weight: 700;
-      transition: all 0.2s ease;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
     .chip-btn:hover {
-      background: linear-gradient(95deg, var(--blue-neon), var(--blue-bright));
-      color: #020814;
-      border-color: transparent;
-      box-shadow: 0 0 18px rgba(0, 212, 255, 0.55);
+      background: var(--blue-core);
+      border-color: var(--blue-bright);
+      color: #ffffff;
     }
 
-    /* Moving Black & Blue Ribbon */
-    .marquee-wrap {
-      margin: 46px 0 26px;
-      padding: 16px 0;
-      border-top: 1px solid rgba(59, 130, 246, 0.35);
-      border-bottom: 1px solid rgba(0, 212, 255, 0.35);
-      background: linear-gradient(90deg, rgba(2,8,24,0.85), rgba(29,78,216,0.22), rgba(0,212,255,0.14), rgba(2,8,24,0.85));
-      backdrop-filter: blur(8px);
-      overflow: hidden;
-      mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
-    }
-
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      gap: 32px;
-      animation: marqueeRun 22s linear infinite;
-    }
-
-    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
-
-    @keyframes marqueeRun {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .m-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #eef6ff;
-      white-space: nowrap;
-      text-shadow: 0 0 12px rgba(0, 212, 255, 0.4);
-    }
-
-    .m-star {
-      color: var(--blue-bright);
-      filter: drop-shadow(0 0 8px var(--blue-bright));
-    }
-
-    /* Stat Cards */
+    /* Key Metrics Row */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      margin: 34px 0 10px;
+      gap: 16px;
+      margin-top: 44px;
     }
 
     .stat-card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease;
-    }
-
-    .stat-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--blue-royal), var(--blue-neon), var(--blue-bright), #fff);
-      background-size: 200% 100%;
-      animation: shimmerMove 4s linear infinite;
+      padding: 22px 20px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
 
     .stat-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--blue-bright);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 212, 255, 0.28);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
     }
 
     .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 2.15rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       line-height: 1.1;
-      margin-bottom: 7px;
-      background: linear-gradient(95deg, #ffffff, var(--blue-bright), var(--blue-ice));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
+      margin-bottom: 6px;
     }
 
-    .stat-label { font-size: 0.85rem; color: var(--text-sec); }
+    .stat-val span { color: var(--blue-bright); }
+    .stat-label { font-size: 0.84rem; color: var(--text-sec); }
 
     /* Sections */
-    section { padding: 78px 0; position: relative; }
+    section { padding: 72px 0; }
 
     .sec-head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 38px;
+      margin-bottom: 32px;
       flex-wrap: wrap;
     }
 
     .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--blue-bright);
-      text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
       margin-bottom: 8px;
     }
 
     h2 {
-      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.1;
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
     }
 
     .sec-desc {
       color: var(--text-sec);
-      max-width: 590px;
-      font-size: 0.98rem;
-      margin-top: 10px;
+      max-width: 600px;
+      font-size: 0.96rem;
+      margin-top: 8px;
     }
 
-    /* Filter Pills */
+    /* Filter Bar */
     .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .filter-btn {
-      background: rgba(4, 10, 26, 0.78);
+      background: var(--bg-card);
       color: var(--text-sec);
       border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      backdrop-filter: blur(10px);
-      transition: all 0.2s ease;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
     }
 
-    .filter-btn:hover { color: #fff; border-color: var(--blue-bright); box-shadow: 0 0 16px rgba(0, 212, 255, 0.28); }
-
+    .filter-btn:hover { color: #ffffff; border-color: var(--border-hover); }
     .filter-btn.active {
-      background: linear-gradient(95deg, var(--blue-royal), var(--blue-neon), var(--blue-bright));
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 0 24px rgba(0, 212, 255, 0.45);
+      background: var(--blue-core);
+      color: #ffffff;
+      border-color: var(--blue-bright);
     }
 
-    /* Holographic 3D Tilt Cards */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
-
-    .holo-card {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
+    /* NDA Record Panel */
+    .record-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(59, 130, 246, 0.28);
       border-radius: var(--radius);
       padding: 26px;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .holo-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 212, 255, 0.22), rgba(37, 99, 235, 0.12) 45%, transparent 72%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-
-    .holo-card:hover::before { opacity: 1; }
-
-    .holo-card:hover {
-      border-color: rgba(0, 212, 255, 0.7);
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65), 0 0 34px rgba(37, 99, 235, 0.34);
-    }
-
-    .adv-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* Verified Record Breakdown Panel */
-    .record-panel {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 26px 28px;
-      margin-bottom: 28px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 212, 255, 0.14);
+      margin-bottom: 24px;
     }
 
     .record-head {
@@ -761,42 +493,50 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .record-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-    }
+    .record-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; }
 
     .record-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--blue-bright);
-      background: rgba(0, 212, 255, 0.14);
-      border: 1px solid rgba(0, 212, 255, 0.5);
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
-    .record-bars {
-      display: grid;
-      gap: 14px;
+    /* Stacked Proportion Bar + Clean Breakdown Rows */
+    .stacked-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(15, 30, 62, 0.85);
+      margin-bottom: 18px;
+      gap: 2px;
     }
+
+    .seg-crit { width: 8.7%; background: #ffffff; }
+    .seg-high { width: 40.3%; background: var(--blue-bright); }
+    .seg-other { width: 51.0%; background: #1d4ed8; }
+
+    .record-bars { display: grid; gap: 12px; }
 
     .bar-row {
       display: grid;
-      grid-template-columns: 165px 1fr 96px;
+      grid-template-columns: 150px 1fr 110px;
       align-items: center;
       gap: 14px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
     }
 
     .bar-track {
-      height: 11px;
+      height: 8px;
       border-radius: 999px;
-      background: rgba(15, 30, 66, 0.8);
-      border: 1px solid rgba(59, 130, 246, 0.25);
+      background: rgba(15, 28, 58, 0.85);
       overflow: hidden;
     }
 
@@ -804,7 +544,7 @@
       height: 100%;
       border-radius: 999px;
       transform-origin: left center;
-      animation: growBar 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: growBar 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes growBar {
@@ -812,186 +552,200 @@
       to   { transform: scaleX(1); }
     }
 
-    .bar-fill.crit {
-      background: linear-gradient(90deg, var(--blue-neon), var(--blue-bright), #ffffff);
-      box-shadow: 0 0 16px rgba(0, 212, 255, 0.75);
+    .bar-fill.crit { background: linear-gradient(90deg, var(--blue-bright), #ffffff); }
+    .bar-fill.high { background: linear-gradient(90deg, var(--blue-core), var(--blue-bright)); }
+    .bar-fill.other { background: linear-gradient(90deg, #172554, #2563eb); }
+
+    .bar-count { text-align: right; font-weight: 600; color: var(--blue-ice); }
+
+    .nda-foot {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-sec);
     }
 
-    .bar-fill.high {
-      background: linear-gradient(90deg, var(--blue-royal), var(--blue-neon), var(--blue-bright));
-      box-shadow: 0 0 14px rgba(59, 130, 246, 0.6);
+    /* Cards Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
 
-    .bar-fill.other {
-      background: linear-gradient(90deg, #0f2557, #1d4ed8, #60a5fa);
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
     }
 
-    .bar-count {
-      text-align: right;
-      font-weight: 700;
-      color: var(--blue-pale);
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 620px) {
-      .bar-row { grid-template-columns: 1fr; gap: 6px; }
-      .bar-count { text-align: left; }
-    }
-
-    .adv-id { font-size: 0.76rem; color: var(--text-muted); }
+    .card-id { font-size: 0.75rem; color: var(--text-muted); }
 
     .sev-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
       letter-spacing: 0.04em;
     }
 
     .sev-critical {
-      background: rgba(0, 212, 255, 0.22);
+      background: rgba(56, 189, 248, 0.18);
       color: #ffffff;
-      border: 1px solid rgba(0, 212, 255, 0.85);
-      box-shadow: 0 0 20px rgba(0, 212, 255, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.7);
     }
+
     .sev-high {
-      background: rgba(37, 99, 235, 0.28);
-      color: #dbeafe;
-      border: 1px solid rgba(59, 130, 246, 0.75);
-      box-shadow: 0 0 18px rgba(37, 99, 235, 0.38);
+      background: rgba(37, 99, 235, 0.22);
+      color: var(--blue-ice);
+      border: 1px solid rgba(59, 130, 246, 0.55);
     }
+
     .sev-medium {
-      background: rgba(15, 35, 75, 0.65);
-      color: #93c5fd;
-      border: 1px solid rgba(147, 197, 253, 0.45);
+      background: rgba(15, 30, 62, 0.75);
+      color: var(--text-sec);
+      border: 1px solid rgba(147, 197, 253, 0.3);
     }
 
-    .holo-card h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
-    .holo-card p { font-size: 0.93rem; color: var(--text-sec); flex: 1; }
+    .card h3 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
+    .card p { font-size: 0.92rem; color: var(--text-sec); flex: 1; }
 
-    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .tag {
-      font-size: 0.74rem;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(29, 78, 216, 0.22);
-      border: 1px solid rgba(59, 130, 246, 0.42);
-      color: var(--blue-pale);
+      font-size: 0.73rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(30, 58, 138, 0.24);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: var(--blue-ice);
     }
 
-    .adv-foot {
+    .card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(59, 130, 246, 0.22);
-      font-size: 0.82rem;
+      gap: 10px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
     }
 
-    .status-ok { color: var(--blue-bright); font-weight: 700; text-shadow: 0 0 10px rgba(0, 212, 255, 0.45); }
+    .status-ok { color: var(--blue-bright); font-weight: 600; }
 
     .read-btn {
-      background: none; border: none;
+      background: none;
+      border: none;
       color: var(--blue-ice);
-      font-weight: 700; font-size: 0.86rem;
-      transition: transform 0.18s ease, color 0.18s ease;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: color 0.16s ease, transform 0.16s ease;
     }
 
-    .read-btn:hover { color: #fff; transform: translateX(4px); }
+    .read-btn:hover { color: #ffffff; transform: translateX(3px); }
 
-    /* Capability Badges */
-    .cap-icon {
-      width: 48px; height: 48px;
-      border-radius: 14px;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 1rem;
-      color: #ffffff;
-      background: linear-gradient(135deg, var(--blue-royal), var(--blue-bright));
-      box-shadow: 0 0 26px rgba(0, 212, 255, 0.4);
+    /* Capabilities */
+    .cap-num {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-bright);
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
-    .cap-icon.c2 { background: linear-gradient(135deg, #0b2459, var(--blue-neon)); box-shadow: 0 0 24px rgba(59, 130, 246, 0.42); }
-    .cap-icon.c3 { background: linear-gradient(135deg, var(--blue-neon), var(--blue-ice)); color: #020816; box-shadow: 0 0 24px rgba(147, 197, 253, 0.4); }
-    .cap-icon.c4 { background: linear-gradient(135deg, #07193d, var(--blue-bright)); box-shadow: 0 0 24px rgba(0, 212, 255, 0.38); }
+    .mini-list { list-style: none; display: grid; gap: 7px; font-size: 0.86rem; color: var(--text-sec); }
+    .mini-list li::before { content: "— "; color: var(--blue-bright); font-weight: 600; }
 
-    .mini-list { list-style: none; display: grid; gap: 8px; font-size: 0.86rem; color: var(--text-sec); }
-    .mini-list li::before { content: "✦ "; color: var(--blue-bright); font-weight: 700; }
-
-    /* Methodology Steps */
-    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    /* Methodology */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
     .step-card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 20px;
-      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+      padding: 22px 20px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
 
-    .step-card:hover {
-      transform: translateY(-7px);
-      border-color: var(--blue-bright);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 212, 255, 0.28);
-    }
+    .step-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
 
     .step-pill {
       display: inline-block;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(95deg, var(--blue-royal), var(--blue-bright));
-      box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
-      margin-bottom: 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--blue-bright);
+      margin-bottom: 12px;
     }
 
-    .step-card h3 { font-size: 1.06rem; margin-bottom: 8px; }
-    .step-card p { font-size: 0.89rem; color: var(--text-sec); }
+    .step-card h3 { font-size: 1.02rem; margin-bottom: 7px; }
+    .step-card p { font-size: 0.88rem; color: var(--text-sec); }
 
     /* Contact */
-    .contact-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
+    .contact-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
 
-    .contact-inner {
-      background: var(--glass-strong);
-      backdrop-filter: blur(18px);
-      border-radius: 20px;
-      padding: 30px;
-      height: 100%;
+    .contact-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: var(--radius);
+      padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 22px;
+      gap: 20px;
     }
 
     .platform-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
     .platform-item {
-      padding: 15px 16px;
-      border-radius: 14px;
-      background: rgba(10, 24, 56, 0.45);
-      border: 1px solid rgba(59, 130, 246, 0.34);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      padding: 14px 15px;
+      border-radius: 10px;
+      background: rgba(10, 20, 44, 0.65);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
     }
 
     .platform-item:hover {
-      transform: translateY(-4px);
       border-color: var(--blue-bright);
-      background: rgba(0, 212, 255, 0.12);
-      box-shadow: 0 0 24px rgba(0, 212, 255, 0.3);
+      background: rgba(14, 28, 60, 0.9);
+      transform: translateY(-2px);
     }
 
-    .platform-name { font-weight: 700; font-size: 0.96rem; margin-bottom: 3px; }
-    .platform-handle { font-size: 0.8rem; color: var(--blue-bright); }
+    .platform-name { font-weight: 600; font-size: 0.94rem; margin-bottom: 2px; }
+    .platform-handle { font-size: 0.78rem; color: var(--blue-bright); }
 
     .pgp-box {
-      background: rgba(1, 4, 12, 0.85);
-      border: 1px solid rgba(0, 212, 255, 0.32);
-      border-radius: 13px;
-      padding: 15px 16px;
-      font-size: 0.8rem;
+      background: rgba(3, 7, 16, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.79rem;
     }
 
     .pgp-top {
@@ -1002,21 +756,11 @@
       color: var(--text-muted);
     }
 
-    /* Scroll Reveal — never traps elements invisible */
-    .reveal {
-      opacity: 1;
-      transform: none;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
-
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(1, 3, 10, 0.86);
-      backdrop-filter: blur(12px);
+      background: rgba(2, 5, 12, 0.84);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1024,35 +768,30 @@
       z-index: 200;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.18s ease;
     }
 
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    .modal-shell {
-      width: 100%;
-      max-width: 680px;
-      border-radius: 22px;
-      padding: 2px;
-      background: conic-gradient(from var(--border-angle), #020817, var(--blue-royal), var(--blue-bright), #ffffff, var(--blue-neon), #020817);
-      animation: spinBorder 4.5s linear infinite;
-      transform: scale(0.92) translateY(18px);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .modal-backdrop.open .modal-shell { transform: scale(1) translateY(0); }
-
     .modal {
-      background: rgba(2, 6, 16, 0.97);
-      border-radius: 20px;
+      width: 100%;
+      max-width: 640px;
+      background: #060d1c;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 16px;
       overflow: hidden;
-      max-height: 88vh;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
     }
 
+    .modal-backdrop.open .modal { transform: translateY(0); }
+
     .modal-head {
-      padding: 20px 24px;
+      padding: 18px 22px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -1061,35 +800,36 @@
     }
 
     .modal-close {
-      width: 36px; height: 36px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: rgba(255,255,255,0.04);
-      color: #fff;
-      font-size: 1.25rem;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
     }
 
     .modal-close:hover { border-color: var(--blue-bright); color: var(--blue-bright); }
 
-    .modal-body { padding: 24px; overflow-y: auto; display: grid; gap: 18px; }
+    .modal-body { padding: 22px; overflow-y: auto; display: grid; gap: 16px; }
 
     .modal-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--blue-bright);
-      font-weight: 800;
+      font-weight: 600;
       margin-bottom: 5px;
     }
 
-    .modal-body p { font-size: 0.94rem; color: var(--text-sec); }
+    .modal-body p { font-size: 0.93rem; color: var(--text-sec); }
 
     footer {
-      border-top: 1px solid rgba(59, 130, 246, 0.28);
-      background: rgba(1, 4, 12, 0.78);
-      backdrop-filter: blur(12px);
-      padding: 28px 0 42px;
-      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: rgba(2, 5, 12, 0.92);
+      padding: 26px 0 38px;
+      font-size: 0.84rem;
       color: var(--text-muted);
     }
 
@@ -1107,47 +847,44 @@
       .nav-links { display: none; }
     }
 
-    @media (max-width: 580px) {
+    @media (max-width: 600px) {
       .metrics-grid, .steps-grid, .platform-grid { grid-template-columns: 1fr; }
-      .hero { padding: 48px 0 24px; }
+      .bar-row { grid-template-columns: 1fr; gap: 6px; }
+      .bar-count { text-align: left; }
+      .hero { padding: 48px 0 32px; }
+      #cursorRing { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #spaceCanvas, #cursorRing { display: none; }
+      .bar-fill { animation: none; }
     }
   </style>
 </head>
 <body>
   <div class="scroll-bar" id="scrollBar"></div>
-  <canvas id="galaxyCanvas"></canvas>
-  <div class="nebula-overlay" aria-hidden="true"></div>
-  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+  <div id="cursorRing" aria-hidden="true"></div>
 
   <header>
     <div class="container nav-inner">
       <a href="#" class="brand">
-        <span class="brand-orb" aria-hidden="true">
-          <svg viewBox="0 0 28 28">
-            <defs>
-              <linearGradient id="pulseBeam" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#2563eb" />
-                <stop offset="50%" stop-color="#00d4ff" />
-                <stop offset="100%" stop-color="#ffffff" />
-              </linearGradient>
-            </defs>
-            <path class="ecg" d="M2 15 H7 L10 5 L14 23 L18 10 L21 15 H26" />
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path class="ecg" d="M2 13 H6.5 L9.2 5 L13.2 19 L16.2 10 L18.5 13 H22" />
           </svg>
         </span>
-        <span class="cyber-font blue-gradient-text">PULSE</span>
+        <span class="display">PULSE</span>
       </a>
 
       <nav class="nav-links">
-        <a href="#disclosures">Disclosures</a>
+        <a href="#record">Track Record</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#methodology">Methodology</a>
         <a href="#contact">Contact</a>
       </nav>
 
-      <div class="nav-actions">
-        <button class="warp-btn mono" id="warpToggle" title="Boost galaxy warp speed">✦ WARP: CRUISE</button>
-        <a href="#contact" class="btn btn-primary btn-sm">Engage Pulse</a>
-      </div>
+      <a href="#contact" class="btn btn-primary btn-sm">Engage Pulse</a>
     </div>
   </header>
 
@@ -1156,94 +893,102 @@
     <section class="hero">
       <div class="container">
         <div class="hero-grid">
-          <div class="reveal visible">
-            <div class="status-pill">
-              <span class="ping-dot"></span>
-              <span>Active · Bug Bounty &amp; Security Engineering</span>
+          <div>
+            <div class="status-badge">
+              <span class="status-dot"></span>
+              <span>Independent Security Engineer &amp; Bug Bounty Researcher</span>
             </div>
             <h1>
-              Breaking production systems<br />
-              <span class="blue-gradient-text">before adversaries do.</span>
+              Finding critical flaws<br />
+              <span class="accent-text">before adversaries do.</span>
             </h1>
             <p class="hero-sub">
-              I'm <strong>Pulse</strong>, a Security Engineer &amp; independent Bug Bounty Researcher.
-              I hunt high-impact authentication, API, and business-logic flaws in real-world platforms—delivering clean, zero-noise PoCs and engineering-grade fixes teams can ship immediately.
+              I'm <strong>Pulse</strong>. I specialize in manual web application, API, and authentication security—uncovering high-impact vulnerabilities across production platforms and delivering zero-noise, remediation-ready reports under strict NDA.
             </p>
             <div class="hero-actions">
-              <a href="#disclosures" class="btn btn-primary">Explore Bug Advisories</a>
+              <a href="#record" class="btn btn-primary">View Track Record</a>
               <a href="#contact" class="btn btn-secondary">Invite to Private Program</a>
             </div>
-            <div class="trust-chips">
-              <span class="trust-chip"><b>504</b> Bugs Found</span>
-              <span class="trust-chip"><b>44</b> Critical</span>
-              <span class="trust-chip"><b>203</b> High</span>
+            <div class="meta-strip mono">
+              <span><b>504</b> Total Findings</span>
+              <span><b>44</b> Critical</span>
+              <span><b>203</b> High</span>
+              <span><b>NDA</b> Protected</span>
             </div>
           </div>
 
-          <div class="orbital-stage reveal visible">
-            <div class="orbit-ring" aria-hidden="true"></div>
-            <div class="neon-shell">
-              <div class="term-panel">
-                <div class="term-top">
-                  <div class="term-dots"><span></span><span></span><span></span></div>
-                  <span class="mono">pulse@sec-node:~</span>
-                  <span class="mono c-bright">● VERIFIED RECORD</span>
+          <!-- Clean Executive Record Dossier -->
+          <div class="dossier-card">
+            <div class="dossier-top mono">
+              <span>pulse@appsec — dossier</span>
+              <span class="dossier-badge">● VERIFIED RECORD</span>
+            </div>
+            <div class="dossier-body mono">
+              <div class="kv-list">
+                <div class="kv-row">
+                  <span class="kv-key">Researcher</span>
+                  <span class="kv-val">Pulse</span>
                 </div>
-                <div class="term-body mono">
-                  <div class="term-stream" id="termStream">
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-bright">pulse@sec-node:~$</span> <span class="c-white">pulse-record --nda-safe</span></div>
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-ice">[TOTAL]</span> <span class="c-white">504</span> validated vulnerabilities reported</div>
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-bright">[SEVERITY]</span> <span class="c-white">44 Critical</span> · <span class="c-neon">203 High</span> · 257 Med/Low</div>
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-ice">[NDA STATUS]</span> Private programs · vendor details withheld under NDA</div>
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-neon">[VERIFY]</span> Private proof &amp; references available on direct request</div>
-                    <div class="t-line" style="opacity:1;transform:none;"><span class="c-bright">[CONTACT]</span> <span class="c-white">PULSE</span> · <span class="c-ice">pulseme12@proton.me</span><span class="cursor"></span></div>
-                  </div>
-                  <div class="term-foot">
-                    <button class="chip-btn mono" onclick="runTerminalDemo()">↻ Replay Terminal</button>
-                    <button class="chip-btn mono" onclick="copyText(PROFILE.email, this)">Copy pulseme12@proton.me</button>
-                  </div>
+                <div class="kv-row">
+                  <span class="kv-key">Total Validated Bugs</span>
+                  <span class="kv-val accent">504</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">Critical Findings</span>
+                  <span class="kv-val">44 (8.7%)</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">High-Severity Findings</span>
+                  <span class="kv-val accent">203 (40.3%)</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">High + Critical Ratio</span>
+                  <span class="kv-val">49.0%</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">Disclosure Policy</span>
+                  <span class="kv-val">Private / Active NDA</span>
                 </div>
               </div>
             </div>
+            <div class="dossier-foot mono">
+              <span style="font-size: 0.77rem; color: var(--text-sec);">pulseme12@proton.me</span>
+              <button class="chip-btn mono" onclick="copyText(PROFILE.email, this)">Copy Email</button>
+            </div>
           </div>
         </div>
 
-        <!-- Animated Metrics -->
+        <!-- Metrics Strip -->
         <div class="metrics-grid">
-          <div class="stat-card reveal visible">
-            <div class="stat-val"><span class="counter" data-target="504">504</span></div>
+          <div class="stat-card">
+            <div class="stat-val">504</div>
             <div class="stat-label">Total validated vulnerabilities discovered &amp; reported</div>
           </div>
-          <div class="stat-card reveal visible">
-            <div class="stat-val"><span class="counter" data-target="44">44</span></div>
+          <div class="stat-card">
+            <div class="stat-val"><span>44</span></div>
             <div class="stat-label">Critical-severity findings across auth, APIs &amp; production infra</div>
           </div>
-          <div class="stat-card reveal visible">
-            <div class="stat-val"><span class="counter" data-target="203">203</span></div>
+          <div class="stat-card">
+            <div class="stat-val"><span>203</span></div>
             <div class="stat-label">High-severity vulnerabilities escalated &amp; resolved</div>
           </div>
-          <div class="stat-card reveal visible">
-            <div class="stat-val"><span class="counter" data-target="100">100</span>%</div>
-            <div class="stat-label">Manual verification — strict NDA &amp; Safe Harbor discipline</div>
+          <div class="stat-card">
+            <div class="stat-val">49<span>%</span></div>
+            <div class="stat-label">Combined High &amp; Critical severity impact rate</div>
           </div>
         </div>
-      </div>
-
-      <!-- Moving Ribbon -->
-      <div class="marquee-wrap" aria-hidden="true">
-        <div class="marquee-track mono" id="marqueeTrack"></div>
       </div>
     </section>
 
-    <!-- NDA-Protected Track Record -->
-    <section id="disclosures">
+    <!-- Track Record & Vulnerability Classes -->
+    <section id="record">
       <div class="container">
-        <div class="sec-head reveal visible">
+        <div class="sec-head">
           <div>
             <div class="kicker mono">01 // NDA-Protected Track Record</div>
-            <h2>Private Program <span class="blue-gradient-text">Record</span></h2>
+            <h2>Private Program <span class="accent-text">Record</span></h2>
             <p class="sec-desc">
-              All findings were reported privately under active Non-Disclosure Agreements (NDAs) and Safe Harbor policies. Vendor names, targets, and raw PoCs are strictly withheld—below is my verified severity breakdown and the primary vulnerability classes covered across 504 reports.
+              All 504 vulnerabilities were reported privately under active Non-Disclosure Agreements and Safe Harbor policies. Vendor identities and exploit artifacts remain strictly confidential.
             </p>
           </div>
           <div class="filter-bar" id="filterBar">
@@ -1254,30 +999,38 @@
           </div>
         </div>
 
-        <div class="record-panel reveal visible" id="recordPanel">
+        <div class="record-panel">
           <div class="record-head">
-            <div class="record-title">Lifetime Vulnerability Record — <span class="blue-gradient-text">504 Total Findings</span></div>
+            <div class="record-title">Lifetime Vulnerability Distribution — 504 Validated Reports</div>
             <span class="record-pill mono">NDA PROTECTED · 49.0% CRITICAL &amp; HIGH</span>
           </div>
+
+          <div class="stacked-bar" aria-label="Severity distribution: 8.7% Critical, 40.3% High, 51.0% Medium and Low">
+            <div class="seg-crit" title="Critical: 44 (8.7%)"></div>
+            <div class="seg-high" title="High: 203 (40.3%)"></div>
+            <div class="seg-other" title="Medium / Low: 257 (51.0%)"></div>
+          </div>
+
           <div class="record-bars mono">
             <div class="bar-row">
-              <span style="color:#ffffff;font-weight:700;">CRITICAL</span>
-              <div class="bar-track"><div class="bar-fill crit" style="width: 8.7%;" data-width="8.7"></div></div>
+              <span style="color:#ffffff;font-weight:600;">CRITICAL</span>
+              <div class="bar-track"><div class="bar-fill crit" style="width: 8.7%;"></div></div>
               <span class="bar-count">44 (8.7%)</span>
             </div>
             <div class="bar-row">
-              <span style="color:var(--blue-bright);font-weight:700;">HIGH</span>
-              <div class="bar-track"><div class="bar-fill high" style="width: 40.3%;" data-width="40.3"></div></div>
+              <span style="color:var(--blue-bright);font-weight:600;">HIGH</span>
+              <div class="bar-track"><div class="bar-fill high" style="width: 40.3%;"></div></div>
               <span class="bar-count">203 (40.3%)</span>
             </div>
             <div class="bar-row">
-              <span style="color:var(--blue-ice);">MEDIUM / LOW</span>
-              <div class="bar-track"><div class="bar-fill other" style="width: 51.0%;" data-width="51.0"></div></div>
+              <span style="color:var(--text-sec);">MEDIUM / LOW</span>
+              <div class="bar-track"><div class="bar-fill other" style="width: 51.0%;"></div></div>
               <span class="bar-count">257 (51.0%)</span>
             </div>
           </div>
-          <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(0, 212, 255, 0.28); font-size: 0.84rem; color: var(--text-sec); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <span><strong style="color:#fff;">Strict NDA Compliance:</strong> Specific targets &amp; exploit artifacts cannot be published publicly. Vetted security teams may request private verification directly.</span>
+
+          <div class="nda-foot">
+            <span><strong style="color:#ffffff;">Strict NDA Compliance:</strong> Specific targets, endpoints, and full PoCs are not publicly disclosed. Vetted security teams may request private verification directly.</span>
             <a href="mailto:pulseme12@proton.me?subject=Private%20Record%20Verification%20Request" class="chip-btn mono">Request Verification →</a>
           </div>
         </div>
@@ -1289,58 +1042,58 @@
     <!-- Capabilities -->
     <section id="capabilities">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <div>
-            <div class="kicker mono">02 // Offensive &amp; Defensive Craft</div>
-            <h2>What Pulse Brings to <span class="blue-gradient-text">Security Teams</span></h2>
+            <div class="kicker mono">02 // Core Specialties</div>
+            <h2>Offensive &amp; Defensive <span class="accent-text">Capabilities</span></h2>
             <p class="sec-desc">
-              Adversarial intuition backed by software engineering discipline—catching deep multi-step vulnerabilities automated scanners miss completely.
+              Manual, adversary-grade analysis built to find chained business-logic and authorization vulnerabilities that automated scanners cannot detect.
             </p>
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="holo-card reveal">
-            <div class="cap-icon mono">01</div>
+          <div class="card">
+            <span class="cap-num mono">01</span>
             <h3>Web &amp; API Exploitation</h3>
-            <p>Deep manual auditing of modern SPAs, REST/GraphQL APIs, microservices, and multi-tenant SaaS architectures.</p>
+            <p>Manual auditing of modern single-page applications, REST and GraphQL APIs, microservices, and multi-tenant SaaS backends.</p>
             <ul class="mini-list">
-              <li>BOLA / IDOR &amp; cross-tenant data boundary escapes</li>
-              <li>GraphQL introspection, batching &amp; authorization gaps</li>
-              <li>SSRF, injection vectors &amp; parser differentials</li>
+              <li>BOLA / IDOR and cross-tenant isolation escapes</li>
+              <li>GraphQL authorization, batching &amp; schema abuse</li>
+              <li>SSRF, parser differentials &amp; injection vectors</li>
             </ul>
           </div>
 
-          <div class="holo-card reveal">
-            <div class="cap-icon c2 mono">02</div>
-            <h3>Auth &amp; Business Logic Audits</h3>
-            <p>Breaking complex state machines, identity flows, and RBAC permission boundaries where real takeovers happen.</p>
+          <div class="card">
+            <span class="cap-num mono">02</span>
+            <h3>Authentication &amp; Business Logic</h3>
+            <p>Stress-testing complex identity workflows, state machines, and RBAC permission boundaries where critical takeovers occur.</p>
             <ul class="mini-list">
-              <li>OAuth2 / OIDC, JWT, SSO &amp; session lifecycle flaws</li>
+              <li>OAuth2 / OIDC, JWT, SSO &amp; session binding flaws</li>
               <li>Vertical &amp; horizontal privilege escalation</li>
-              <li>Race conditions, billing &amp; workflow abuse</li>
+              <li>Race conditions, billing &amp; workflow bypasses</li>
             </ul>
           </div>
 
-          <div class="holo-card reveal">
-            <div class="cap-icon c3 mono">03</div>
-            <h3>Attack Surface &amp; Recon</h3>
-            <p>Continuous discovery of exposed perimeters, shadow APIs, staging hosts, and misconfigured cloud assets.</p>
+          <div class="card">
+            <span class="cap-num mono">03</span>
+            <h3>Attack Surface Analysis</h3>
+            <p>Targeted discovery of exposed perimeters, undocumented API routes, staging environments, and misconfigured cloud services.</p>
             <ul class="mini-list">
-              <li>Subdomain, JS bundle &amp; hidden endpoint mapping</li>
-              <li>Leaked secrets, exposed admin panels &amp; misconfigs</li>
-              <li>Custom target-specific recon pipelines</li>
+              <li>Client-side bundle analysis &amp; hidden endpoint mapping</li>
+              <li>Exposed admin consoles &amp; credential hygiene review</li>
+              <li>Bespoke, scope-compliant reconnaissance tooling</li>
             </ul>
           </div>
 
-          <div class="holo-card reveal">
-            <div class="cap-icon c4 mono">04</div>
-            <h3>Triage-Ready Advisories</h3>
-            <p>Crisp engineering writeups engineered for fast reproduction, accurate CVSS scoring, and durable fixes.</p>
+          <div class="card">
+            <span class="cap-num mono">04</span>
+            <h3>Remediation &amp; Retesting</h3>
+            <p>Concise engineering advisories written for rapid triage, accurate severity calibration, and durable architectural fixes.</p>
             <ul class="mini-list">
-              <li>Minimal PoCs &amp; clean raw HTTP traces</li>
-              <li>Realistic CVSS v3.1 &amp; business-risk framing</li>
-              <li>Root-cause remediation &amp; bypass retesting</li>
+              <li>Minimal reproduction steps &amp; clean HTTP traces</li>
+              <li>Accurate CVSS v3.1 &amp; business-impact framing</li>
+              <li>Root-cause patch guidance &amp; bypass retesting</li>
             </ul>
           </div>
         </div>
@@ -1350,36 +1103,36 @@
     <!-- Methodology -->
     <section id="methodology">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <div>
-            <div class="kicker mono">03 // Engagement Standard</div>
-            <h2>How I Work With <span class="blue-gradient-text">Companies</span></h2>
+            <div class="kicker mono">03 // Rules of Engagement</div>
+            <h2>How I Work With <span class="accent-text">Security Teams</span></h2>
             <p class="sec-desc">
-              Strict rules of engagement on every target: zero production disruption, transparent communication, and full confidentiality.
+              Predictable, low-friction collaboration: zero production disruption, transparent communication, and strict confidentiality from kickoff to sign-off.
             </p>
           </div>
         </div>
 
         <div class="steps-grid">
-          <div class="step-card reveal">
+          <div class="step-card">
             <span class="step-pill mono">PHASE 01</span>
             <h3>Scope &amp; Threat Model</h3>
-            <p>Map in-scope assets, roles, trust boundaries, and critical business flows before active probing.</p>
+            <p>Map in-scope assets, roles, trust boundaries, and critical user workflows before active testing.</p>
           </div>
-          <div class="step-card reveal">
+          <div class="step-card">
             <span class="step-pill mono">PHASE 02</span>
             <h3>Manual Exploitation</h3>
-            <p>Probe auth, authorization, and state transitions using isolated test accounts without touching live customer data.</p>
+            <p>Test authentication, authorization, and state transitions using isolated test accounts without impacting customer data.</p>
           </div>
-          <div class="step-card reveal">
+          <div class="step-card">
             <span class="step-pill mono">PHASE 03</span>
-            <h3>Actionable Report</h3>
-            <p>Deliver step-by-step PoCs, raw requests, clear business impact, and concrete code-level patch guidance.</p>
+            <h3>Triage-Ready Report</h3>
+            <p>Deliver clean PoCs, raw requests, clear business risk, and actionable code-level remediation guidance.</p>
           </div>
-          <div class="step-card reveal">
+          <div class="step-card">
             <span class="step-pill mono">PHASE 04</span>
-            <h3>Retest &amp; Sign-Off</h3>
-            <p>Verify fixes against bypass variants and maintain NDA discipline through coordinated closure.</p>
+            <h3>Retest &amp; Closure</h3>
+            <p>Validate patches against bypass variants and maintain strict NDA confidentiality through closure.</p>
           </div>
         </div>
       </div>
@@ -1388,49 +1141,45 @@
     <!-- Contact -->
     <section id="contact">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <div>
             <div class="kicker mono">04 // Direct Channel</div>
-            <h2>Hire, Invite, or <span class="blue-gradient-text">Coordinate Disclosure</span></h2>
+            <h2>Hire, Invite, or <span class="accent-text">Coordinate Disclosure</span></h2>
             <p class="sec-desc">
-              Looking for a dedicated Security Engineer, private bug bounty researcher, or scoped web/API review? Reach out directly.
+              Available for security engineering roles, private bug bounty invitations, VDP coordination, and scoped web or API security assessments.
             </p>
           </div>
         </div>
 
         <div class="contact-grid">
-          <div class="neon-shell reveal">
-            <div class="contact-inner">
-              <div>
-                <h3 style="font-size: 1.38rem; margin-bottom: 10px;">Direct Security Contact</h3>
-                <p style="color: var(--text-sec); font-size: 0.95rem; margin-bottom: 22px;">
-                  Fast response for security engineering roles, private bug bounty invitations, VDP coordination, and scoped web &amp; API assessments.
-                </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                  <a href="mailto:pulseme12@proton.me?subject=Security%20Engagement%20Inquiry" class="btn btn-primary">Email pulseme12@proton.me</a>
-                  <button class="btn btn-secondary" onclick="copyText(PROFILE.email, this)">Copy Email</button>
-                </div>
+          <div class="contact-box">
+            <div>
+              <h3 style="font-size: 1.28rem; margin-bottom: 10px;">Direct Security Contact</h3>
+              <p style="color: var(--text-sec); font-size: 0.94rem; margin-bottom: 22px;">
+                Reach out directly for private program invites, NDA record verification, or security engineering opportunities.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a href="mailto:pulseme12@proton.me?subject=Security%20Engagement%20Inquiry" class="btn btn-primary">Email pulseme12@proton.me</a>
+                <button class="btn btn-secondary" onclick="copyText(PROFILE.email, this)">Copy Email</button>
               </div>
+            </div>
 
-              <div class="pgp-box mono">
-                <div class="pgp-top">
-                  <span>ENCRYPTED COMMS · PROTON PGP</span>
-                  <button class="chip-btn mono" onclick="copyText(PROFILE.email, this)">Copy</button>
-                </div>
-                <div id="pgpValue" style="color: #e4eeff; word-break: break-word;"></div>
+            <div class="pgp-box mono">
+              <div class="pgp-top">
+                <span>ENCRYPTED COMMS · PROTON PGP</span>
+                <button class="chip-btn mono" onclick="copyText(PROFILE.email, this)">Copy</button>
               </div>
+              <div id="pgpValue" style="color: var(--text); word-break: break-word;"></div>
             </div>
           </div>
 
-          <div class="neon-shell reveal">
-            <div class="contact-inner">
-              <div>
-                <h3 style="font-size: 1.24rem; margin-bottom: 14px;">Verified Platforms</h3>
-                <div class="platform-grid" id="platformGrid"></div>
-              </div>
-              <div style="font-size: 0.83rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 14px;">
-                All testing is performed strictly under authorized bug bounty programs, VDPs, or written rules of engagement.
-              </div>
+          <div class="contact-box">
+            <div>
+              <h3 style="font-size: 1.18rem; margin-bottom: 14px;">Platforms &amp; Profiles</h3>
+              <div class="platform-grid" id="platformGrid"></div>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 14px;">
+              All security testing is conducted strictly within authorized bug bounty programs, VDPs, or written rules of engagement.
             </div>
           </div>
         </div>
@@ -1440,24 +1189,22 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>© <span id="year"></span> <strong class="cyber-font" style="color:#fff;">PULSE</strong> — Security Engineer &amp; Bug Bounty Researcher</span>
-      <span class="mono c-bright">Responsible Disclosure · Zero-Noise Security</span>
+      <span>© <span id="year"></span> <strong class="display" style="color:#ffffff;">PULSE</strong> — Security Engineer &amp; Bug Bounty Researcher</span>
+      <span class="mono" style="color: var(--blue-bright);">504 Validated Findings · NDA Compliant</span>
     </div>
   </footer>
 
   <!-- Modal -->
   <div class="modal-backdrop" id="advisoryModal" onclick="if(event.target === this) closeModal()">
-    <div class="modal-shell">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal-head">
-          <div>
-            <div id="modalMeta" class="mono" style="font-size: 0.78rem; color: var(--blue-bright);"></div>
-            <h3 id="modalTitle" style="font-size: 1.18rem; margin-top: 3px;"></h3>
-          </div>
-          <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <div id="modalMeta" class="mono" style="font-size: 0.76rem; color: var(--blue-bright);"></div>
+          <h3 id="modalTitle" style="font-size: 1.12rem; margin-top: 3px;"></h3>
         </div>
-        <div class="modal-body" id="modalBody"></div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
       </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
@@ -1474,13 +1221,7 @@
       ]
     };
 
-    const MARQUEE_ITEMS = [
-      "BOLA / IDOR", "OAuth2 & SSO Bypass", "Account Takeover Chains", "Race Conditions",
-      "GraphQL & REST APIs", "Privilege Escalation", "Stored XSS & CSP", "Burp Suite Pro",
-      "Caido", "Nuclei", "Zero-Noise PoCs", "Responsible Disclosure"
-    ];
-
-    const ADVISORIES = [
+    const CLASSES = [
       {
         id: "CLASS-01",
         category: "auth",
@@ -1493,7 +1234,7 @@
         status: "NDA Protected · Verified",
         details: {
           overview: "Deep manual inspection of identity flows, callback state validation, token replay windows, and session lifecycle transitions across enterprise platforms.",
-          impact: "Direct account takeover, session hijacking, and unauthorized access to privileged user or admin accounts. Exact vendor reports remain strictly confidential under NDA.",
+          impact: "Direct account takeover, session hijacking, and unauthorized access to privileged accounts. Specific vendor reports remain strictly confidential under NDA.",
           remediation: "Server-side single-use token binding to initiating identities, strict state/nonce validation, post-auth session rotation, and tight TTL enforcement."
         }
       },
@@ -1509,7 +1250,7 @@
         status: "NDA Protected · Verified",
         details: {
           overview: "Systematic testing of secondary API routes, batch queries, export jobs, and internal object identifiers for broken tenant and role scoping.",
-          impact: "Unauthorized cross-tenant read/write access to confidential organization data and billing/account artifacts. Target identities withheld under NDA.",
+          impact: "Unauthorized cross-tenant read/write access to confidential organization records and billing artifacts. Target identities withheld under NDA.",
           remediation: "Centralized tenant-scoped data access layers, strict object-ownership checks on every endpoint, and automated cross-tenant regression tests."
         }
       },
@@ -1525,8 +1266,8 @@
         status: "NDA Protected · Verified",
         details: {
           overview: "Probing role-mutation APIs, invite acceptance flows, and concurrent state transitions to break authorization boundaries and business invariants.",
-          impact: "Standard users escalating to workspace/organization admin or abusing workflow states. Full advisories remain confidential under program NDA.",
-          remediation: "Explicit DTO field allowlisting, server-side role hierarchy enforcement, and atomic database locking/idempotency keys on state-critical mutations."
+          impact: "Standard users escalating to workspace or organization administrator or abusing critical workflow states. Full advisories remain confidential under NDA.",
+          remediation: "Explicit DTO field allowlisting, server-side role hierarchy enforcement, and atomic database locking or idempotency keys on state-critical mutations."
         }
       },
       {
@@ -1541,582 +1282,256 @@
         status: "NDA Protected · Verified",
         details: {
           overview: "Auditing rich-text editors, markdown renderers, file previews, and postMessage bridges for DOM/stored XSS and cross-origin data leaks.",
-          impact: "Arbitrary script execution in authenticated origins enabling privileged action abuse or sensitive token/data exposure. Details redacted under NDA.",
+          impact: "Arbitrary script execution in authenticated origins enabling privileged action abuse or token/data exposure. Target details redacted under NDA.",
           remediation: "AST-based HTML sanitization (DOMPurify), strict nonce-based Content-Security-Policy, and hardened origin validation on client messaging."
         }
       }
     ];
 
     /* =========================================================================
-       PURE BLACK & ELECTRIC BLUE 3D GALAXY + WARP STARFIELD + SHOOTING METEORS
+       HIGH-FPS (60-120Hz) BLACK & BLUE DEEP-SPACE GALAXY ENGINE
+       - Zero ctx.shadowBlur, zero per-frame gradient allocation, zero CSS blur()
+       - Pre-baked offscreen star sprites + delta-time normalized animation
        ========================================================================= */
-    const canvas = document.getElementById("galaxyCanvas");
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, CX = 0, CY = 0;
-    let warpSpeed = 1.0;
-    let hyperMode = false;
-    let scrollBoost = 0;
-    let lastScrollY = window.scrollY;
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    (function initHighFpsSpace() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("spaceCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    // Strictly Electric Blue, Cobalt, Ice Blue, and Starlight White
-    const BLUE_PALETTE = ["#00d4ff", "#3b82f6", "#2563eb", "#60a5fa", "#93c5fd", "#dbeafe", "#ffffff"];
-
-    let galaxyStars = [];
-    let warpStars = [];
-    let meteors = [];
-
-    /* Foreground Cursor Halo + Click FX Engine (strictly Black & Blue) */
-    const fxCanvas = document.getElementById("fxCanvas");
-    const fxCtx = fxCanvas.getContext("2d");
-    let mousePos = { x: -200, y: -200, active: false };
-    let ringPos = { x: -200, y: -200 };
-    let cursorHover = false;
-    let cursorDown = false;
-    let ringAngle = 0;
-    let ringRadius = 22;
-    let ribbonPoints = [];
-    let fxShockwaves = [];
-    let fxSparks = [];
-    let fxFlashes = [];
-
-    function resizeFxCanvas() {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
-    }
-
-    function spawnClickExplosion(x, y) {
-      fxFlashes.push({ x, y, r: 24, life: 1 });
-      fxShockwaves.push({ x, y, r: 8, maxR: 165, speed: 7.8, life: 1, width: 3.6, color: "#00d4ff" });
-      fxShockwaves.push({ x, y, r: 2, maxR: 240, speed: 5.4, life: 1, width: 2.4, color: "#2563eb" });
-      for (let i = 0; i < 36; i++) {
-        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.22;
-        const spd = 2.8 + Math.random() * 8.8;
-        fxSparks.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 1,
-          decay: 0.018 + Math.random() * 0.018,
-          size: 2.2 + Math.random() * 3.8,
-          diamond: i % 3 === 0,
-          rot: Math.random() * Math.PI,
-          vrot: (Math.random() - 0.5) * 0.25,
-          color: BLUE_PALETTE[Math.floor(Math.random() * BLUE_PALETTE.length)]
-        });
+      // Pre-bake tiny glow sprites once so drawImage is pure GPU blit
+      function makeStarSprite(inner, outer) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 16;
+        const g = c.getContext("2d");
+        const rad = g.createRadialGradient(8, 8, 0.5, 8, 8, 8);
+        rad.addColorStop(0, inner);
+        rad.addColorStop(0.35, outer);
+        rad.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = rad;
+        g.fillRect(0, 0, 16, 16);
+        return c;
       }
-    }
 
-    function renderFxOverlay() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      const sprites = [
+        makeStarSprite("#ffffff", "rgba(56, 189, 248, 0.55)"),
+        makeStarSprite("#e0f2fe", "rgba(59, 130, 246, 0.55)"),
+        makeStarSprite("#93c5fd", "rgba(37, 99, 235, 0.45)")
+      ];
 
-      if (mousePos.active) {
-        ringPos.x += (mousePos.x - ringPos.x) * 0.22;
-        ringPos.y += (mousePos.y - ringPos.y) * 0.22;
-        const targetR = cursorDown ? 13 : (cursorHover ? 30 : 21);
-        ringRadius += (targetR - ringRadius) * 0.22;
-        ringAngle += cursorHover ? 0.08 : 0.035;
+      let W = 0, H = 0, CX = 0, CY = 0;
+      let coreCanvas = null;
+      let stars = [];
+      let dust = [];
+      let mx = 0, my = 0, tmx = 0, tmy = 0;
 
-        const arcs = [
-          { start: 0, end: Math.PI * 0.65, color: "#00d4ff" },
-          { start: Math.PI * 0.85, end: Math.PI * 1.45, color: cursorDown ? "#ffffff" : "#3b82f6" },
-          { start: Math.PI * 1.65, end: Math.PI * 1.92, color: "#93c5fd" }
-        ];
-        fxCtx.save();
-        fxCtx.translate(ringPos.x, ringPos.y);
-        fxCtx.rotate(ringAngle);
-        arcs.forEach(a => {
-          fxCtx.beginPath();
-          fxCtx.arc(0, 0, ringRadius, a.start, a.end);
-          fxCtx.strokeStyle = a.color;
-          fxCtx.lineWidth = cursorDown ? 3 : 2.2;
-          fxCtx.lineCap = "round";
-          fxCtx.shadowColor = a.color;
-          fxCtx.shadowBlur = 14;
-          fxCtx.stroke();
-        });
-        fxCtx.shadowBlur = 8;
-        fxCtx.strokeStyle = cursorHover ? "#00d4ff" : "#dbeafe";
-        fxCtx.lineWidth = 1.4;
-        for (let k = 0; k < 4; k++) {
-          const ang = (k * Math.PI) / 2;
-          fxCtx.beginPath();
-          fxCtx.moveTo(Math.cos(ang) * (ringRadius + 3), Math.sin(ang) * (ringRadius + 3));
-          fxCtx.lineTo(Math.cos(ang) * (ringRadius + 8), Math.sin(ang) * (ringRadius + 8));
-          fxCtx.stroke();
+      function buildCoreCache() {
+        const size = Math.min(W, H) * 0.85;
+        coreCanvas = document.createElement("canvas");
+        coreCanvas.width = coreCanvas.height = Math.max(256, Math.round(size));
+        const g = coreCanvas.getContext("2d");
+        const r = coreCanvas.width * 0.5;
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+        grad.addColorStop(0.35, "rgba(37, 99, 235, 0.09)");
+        grad.addColorStop(0.75, "rgba(29, 78, 216, 0.03)");
+        grad.addColorStop(1, "rgba(2, 5, 12, 0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, coreCanvas.width, coreCanvas.height);
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        CX = W * 0.5;
+        CY = H * 0.44;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildCoreCache();
+
+        stars = [];
+        const arms = 3;
+        const maxR = Math.min(W, H) * 0.62;
+        for (let i = 0; i < 240; i++) {
+          const arm = i % arms;
+          const frac = Math.pow(Math.random(), 0.78);
+          stars.push({
+            r: 22 + frac * maxR,
+            a: (arm * (Math.PI * 2 / arms)) + frac * 3.8 + (Math.random() - 0.5) * (0.45 + frac * 0.6),
+            y: (Math.random() - 0.5) * 26,
+            spd: 0.06 + (1 - frac) * 0.11,
+            sz: (1 - frac * 0.4) * (4.5 + Math.random() * 5.5),
+            sp: sprites[i % sprites.length]
+          });
         }
-        fxCtx.restore();
-      }
 
-      if (ribbonPoints.length > 1) {
-        for (let i = 1; i < ribbonPoints.length; i++) {
-          const p0 = ribbonPoints[i - 1];
-          const p1 = ribbonPoints[i];
-          p1.life -= 0.05;
-          if (p1.life <= 0) continue;
-          fxCtx.beginPath();
-          fxCtx.moveTo(p0.x, p0.y);
-          fxCtx.lineTo(p1.x, p1.y);
-          fxCtx.strokeStyle = p1.color;
-          fxCtx.lineWidth = Math.max(0.8, p1.life * 4.2);
-          fxCtx.lineCap = "round";
-          fxCtx.globalAlpha = p1.life * 0.7;
-          fxCtx.shadowColor = p1.color;
-          fxCtx.shadowBlur = 12;
-          fxCtx.stroke();
+        dust = [];
+        for (let i = 0; i < 90; i++) {
+          dust.push({
+            x: (Math.random() - 0.5) * W * 2,
+            y: (Math.random() - 0.5) * H * 2,
+            z: Math.random() * 1200 + 100
+          });
         }
-        fxCtx.shadowBlur = 0;
-        ribbonPoints = ribbonPoints.filter(p => p.life > 0);
       }
 
-      for (let i = fxFlashes.length - 1; i >= 0; i--) {
-        const f = fxFlashes[i];
-        f.r += 3.5;
-        f.life -= 0.09;
-        if (f.life <= 0) { fxFlashes.splice(i, 1); continue; }
-        const g = fxCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-        g.addColorStop(0, `rgba(255,255,255,${f.life})`);
-        g.addColorStop(0.4, `rgba(0,212,255,${f.life * 0.7})`);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        fxCtx.fillStyle = g;
-        fxCtx.globalAlpha = 1;
-        fxCtx.beginPath();
-        fxCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        fxCtx.fill();
-      }
+      window.addEventListener("resize", resize, { passive: true });
+      window.addEventListener("pointermove", e => {
+        tmx = (e.clientX / W - 0.5) * 2;
+        tmy = (e.clientY / H - 0.5) * 2;
+      }, { passive: true });
 
-      for (let i = fxShockwaves.length - 1; i >= 0; i--) {
-        const sw = fxShockwaves[i];
-        sw.r += sw.speed;
-        sw.speed *= 0.965;
-        sw.life = Math.max(0, 1 - sw.r / sw.maxR);
-        if (sw.life <= 0.02) { fxShockwaves.splice(i, 1); continue; }
-        fxCtx.beginPath();
-        fxCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        fxCtx.strokeStyle = sw.color;
-        fxCtx.lineWidth = sw.width * sw.life;
-        fxCtx.globalAlpha = sw.life * 0.92;
-        fxCtx.shadowColor = sw.color;
-        fxCtx.shadowBlur = 16;
-        fxCtx.stroke();
-        fxCtx.shadowBlur = 0;
-      }
+      resize();
+      let lastT = performance.now();
 
-      for (let i = fxSparks.length - 1; i >= 0; i--) {
-        const sp = fxSparks[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.vx *= 0.945;
-        sp.vy *= 0.945;
-        sp.vy += 0.04;
-        sp.rot += sp.vrot;
-        sp.life -= sp.decay;
-        if (sp.life <= 0) { fxSparks.splice(i, 1); continue; }
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (document.hidden) { lastT = now; return; }
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
 
-        fxCtx.save();
-        fxCtx.translate(sp.x, sp.y);
-        fxCtx.rotate(sp.rot);
-        fxCtx.globalAlpha = sp.life;
-        fxCtx.fillStyle = sp.color;
-        fxCtx.shadowColor = sp.color;
-        fxCtx.shadowBlur = 10;
-        if (sp.diamond) {
-          const s = sp.size * sp.life;
-          fxCtx.beginPath();
-          fxCtx.moveTo(0, -s * 1.4);
-          fxCtx.lineTo(s, 0);
-          fxCtx.lineTo(0, s * 1.4);
-          fxCtx.lineTo(-s, 0);
-          fxCtx.closePath();
-          fxCtx.fill();
-        } else {
-          fxCtx.beginPath();
-          fxCtx.arc(0, 0, sp.size * sp.life, 0, Math.PI * 2);
-          fxCtx.fill();
+        mx += (tmx - mx) * Math.min(1, dt * 4.5);
+        my += (tmy - my) * Math.min(1, dt * 4.5);
+
+        ctx.fillStyle = "#02050c";
+        ctx.fillRect(0, 0, W, H);
+
+        const gx = CX - mx * 36;
+        const gy = CY - my * 24;
+
+        // Cached galactic blue core (1 GPU blit)
+        if (coreCanvas) {
+          ctx.drawImage(coreCanvas, gx - coreCanvas.width * 0.5, gy - coreCanvas.height * 0.5);
         }
-        fxCtx.restore();
+
+        // Subtle depth starfield
+        const focal = 420;
+        ctx.fillStyle = "#93c5fd";
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          d.z -= 85 * dt;
+          if (d.z <= 20) {
+            d.x = (Math.random() - 0.5) * W * 2;
+            d.y = (Math.random() - 0.5) * H * 2;
+            d.z = 1200;
+          }
+          const sx = CX + (d.x / d.z) * focal - mx * 16;
+          const sy = CY + (d.y / d.z) * focal - my * 12;
+          if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+          const sz = Math.max(0.9, (1 - d.z / 1200) * 2.1);
+          ctx.globalAlpha = Math.min(0.75, (1200 - d.z) / 950);
+          ctx.fillRect(sx, sy, sz, sz);
+        }
+        ctx.globalAlpha = 1;
+
+        // Rotating 3D spiral galaxy (pre-baked sprites)
+        const tilt = 0.52 + my * 0.06;
+        const cosSkew = Math.cos(mx * 0.08);
+        const sinSkew = Math.sin(mx * 0.08);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.a += s.spd * dt;
+          const x3 = Math.cos(s.a) * s.r;
+          const z3 = Math.sin(s.a) * s.r;
+          const proj = 780 / (780 + z3 * 0.55);
+          const sx = gx + (x3 * cosSkew - s.y * sinSkew) * proj;
+          const sy = gy + (z3 * tilt + s.y) * proj;
+          const drawSz = s.sz * proj;
+          ctx.drawImage(s.sp, sx - drawSz * 0.5, sy - drawSz * 0.5, drawSz, drawSz);
+        }
       }
 
-      fxCtx.globalAlpha = 1;
-      requestAnimationFrame(renderFxOverlay);
-    }
+      requestAnimationFrame(tick);
+    })();
 
-    function initCosmos() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      CX = W * 0.5;
-      CY = H * 0.46;
+    /* GPU-Composited Precision Cursor Ring & Subtle Click Sonar */
+    (function initPointerFX() {
+      if (window.matchMedia("(pointer: coarse)").matches) return;
+      const ring = document.getElementById("cursorRing");
+      let rx = -100, ry = -100, tx = -100, ty = -100, active = false;
 
-      galaxyStars = [];
-      const arms = 4;
-      const maxR = Math.min(W, H) * 0.68;
-      for (let i = 0; i < 680; i++) {
-        const arm = i % arms;
-        const frac = Math.pow(Math.random(), 0.72);
-        const radius = 14 + frac * maxR;
-        const spiralAngle = (arm * (Math.PI * 2 / arms)) + frac * 4.2 + (Math.random() - 0.5) * (0.45 + frac * 0.65);
-        const yJitter = (Math.random() - 0.5) * 38 * (1 - frac * 0.5);
-        const colorPool = frac < 0.25 ? ["#ffffff", "#dbeafe", "#00d4ff"] :
-                          frac < 0.6  ? ["#00d4ff", "#60a5fa", "#3b82f6", "#ffffff"] :
-                                        ["#3b82f6", "#2563eb", "#1d4ed8", "#93c5fd"];
-        galaxyStars.push({
-          radius,
-          angle: spiralAngle,
-          y: yJitter,
-          size: (1 - frac * 0.45) * (Math.random() * 2.2 + 0.9),
-          speed: (0.0014 + (1 - frac) * 0.0024),
-          color: colorPool[Math.floor(Math.random() * colorPool.length)],
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.02 + Math.random() * 0.04
-        });
+      window.addEventListener("pointermove", e => {
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!active) { rx = tx; ry = ty; active = true; ring.style.opacity = "1"; }
+        const over = Boolean(e.target && e.target.closest && e.target.closest("a, button, .card, .platform-item"));
+        ring.classList.toggle("hover", over);
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", e => {
+        ring.classList.add("down");
+        const ping = document.createElement("span");
+        ping.className = "pulse-ping";
+        ping.style.left = `${e.clientX}px`;
+        ping.style.top = `${e.clientY}px`;
+        document.body.appendChild(ping);
+        ping.addEventListener("animationend", () => ping.remove(), { once: true });
+      }, { passive: true });
+
+      window.addEventListener("pointerup", () => ring.classList.remove("down"), { passive: true });
+
+      function loop() {
+        if (active) {
+          rx += (tx - rx) * 0.24;
+          ry += (ty - ry) * 0.24;
+          ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        }
+        requestAnimationFrame(loop);
       }
+      requestAnimationFrame(loop);
+    })();
 
-      warpStars = [];
-      for (let i = 0; i < 260; i++) {
-        warpStars.push({
-          x: (Math.random() - 0.5) * W * 2.2,
-          y: (Math.random() - 0.5) * H * 2.2,
-          z: Math.random() * 1400 + 80,
-          pz: 1400,
-          color: BLUE_PALETTE[Math.floor(Math.random() * BLUE_PALETTE.length)]
-        });
-      }
-    }
-
-    function spawnMeteor() {
-      const fromTop = Math.random() > 0.35;
-      const x = fromTop ? Math.random() * W : W + 40;
-      const y = fromTop ? -30 : Math.random() * H * 0.55;
-      const speed = 13 + Math.random() * 11;
-      const angle = Math.PI * (0.68 + Math.random() * 0.16);
-      meteors.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        len: 115 + Math.random() * 110,
-        life: 1,
-        color: ["#00d4ff", "#3b82f6", "#93c5fd", "#60a5fa"][Math.floor(Math.random() * 4)]
+    /* Scroll Progress (GPU transform: scaleX) */
+    const scrollBar = document.getElementById("scrollBar");
+    let scrollTicking = false;
+    window.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        const h = document.documentElement;
+        const ratio = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+        scrollBar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+        scrollTicking = false;
       });
-    }
+    }, { passive: true });
 
-    setInterval(() => { if (meteors.length < 4) spawnMeteor(); }, 1500);
-
-    window.addEventListener("resize", () => { initCosmos(); resizeFxCanvas(); });
-
-    let ribbonHueIdx = 0;
-    function handlePointerMove(e) {
-      if (!mousePos.active) {
-        ringPos.x = e.clientX;
-        ringPos.y = e.clientY;
-        mousePos.active = true;
-      }
-      mousePos.x = e.clientX;
-      mousePos.y = e.clientY;
-      pointer.tx = (e.clientX / W - 0.5) * 2;
-      pointer.ty = (e.clientY / H - 0.5) * 2;
-
-      cursorHover = Boolean(e.target && e.target.closest && e.target.closest("a, button, .holo-card, .platform-item, .stat-card, .step-card"));
-
-      ribbonPoints.push({
-        x: e.clientX,
-        y: e.clientY,
-        life: 1,
-        color: BLUE_PALETTE[ribbonHueIdx++ % 5]
-      });
-      if (ribbonPoints.length > 26) ribbonPoints.shift();
-
-      if (Math.random() < 0.45 && fxSparks.length < 140) {
-        fxSparks.push({
-          x: e.clientX + (Math.random() - 0.5) * 6,
-          y: e.clientY + (Math.random() - 0.5) * 6,
-          vx: (Math.random() - 0.5) * 1.6,
-          vy: (Math.random() - 0.5) * 1.6,
-          life: 0.85,
-          decay: 0.04,
-          size: 1.5 + Math.random() * 2,
-          diamond: false,
-          rot: 0, vrot: 0,
-          color: BLUE_PALETTE[Math.floor(Math.random() * BLUE_PALETTE.length)]
-        });
-      }
-    }
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("mousemove", handlePointerMove);
-
-    window.addEventListener("pointerdown", (e) => {
-      cursorDown = true;
-      mousePos.active = true;
-      mousePos.x = e.clientX;
-      mousePos.y = e.clientY;
-      spawnClickExplosion(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("pointerup", () => { cursorDown = false; });
-
-    function renderCosmos() {
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
-      scrollBoost *= 0.92;
-
-      const effectiveWarp = warpSpeed + scrollBoost;
-
-      ctx.fillStyle = hyperMode ? "rgba(1, 3, 9, 0.28)" : "rgba(1, 3, 9, 0.46)";
-      ctx.fillRect(0, 0, W, H);
-
-      const gx = CX - pointer.x * 55;
-      const gy = CY - pointer.y * 42;
-
-      // Pure Electric-Blue Galactic Core Glow
-      const coreR = Math.min(W, H) * 0.35;
-      const coreGrad = ctx.createRadialGradient(gx, gy, 0, gx, gy, coreR);
-      coreGrad.addColorStop(0, "rgba(219, 234, 254, 0.32)");
-      coreGrad.addColorStop(0.2, "rgba(0, 212, 255, 0.22)");
-      coreGrad.addColorStop(0.5, "rgba(37, 99, 235, 0.16)");
-      coreGrad.addColorStop(0.8, "rgba(29, 78, 216, 0.06)");
-      coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(gx, gy, coreR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3D Warp-Speed Starfield
-      const focal = 420;
-      for (let i = 0; i < warpStars.length; i++) {
-        const s = warpStars[i];
-        s.pz = s.z;
-        s.z -= (3.6 * effectiveWarp);
-        if (s.z <= 12) {
-          s.x = (Math.random() - 0.5) * W * 2.2;
-          s.y = (Math.random() - 0.5) * H * 2.2;
-          s.z = 1400;
-          s.pz = 1400;
-        }
-        const sx = CX + (s.x / s.z) * focal - pointer.x * 26;
-        const sy = CY + (s.y / s.z) * focal - pointer.y * 20;
-        const px = CX + (s.x / s.pz) * focal - pointer.x * 26;
-        const py = CY + (s.y / s.pz) * focal - pointer.y * 20;
-
-        if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
-        const alpha = Math.min(1, (1400 - s.z) / 900);
-        const lw = Math.max(0.7, (1 - s.z / 1400) * (hyperMode ? 3.2 : 2.1));
-
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(sx, sy);
-        ctx.strokeStyle = s.color;
-        ctx.globalAlpha = alpha * 0.88;
-        ctx.lineWidth = lw;
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-
-      // Tilted Rotating 3D Spiral Galaxy
-      const tilt = 0.56 + pointer.y * 0.1;
-      const skew = pointer.x * 0.14;
-      for (let i = 0; i < galaxyStars.length; i++) {
-        const st = galaxyStars[i];
-        st.angle += st.speed * effectiveWarp;
-        st.twinklePhase += st.twinkleSpeed;
-
-        const x3 = Math.cos(st.angle) * st.radius;
-        const z3 = Math.sin(st.angle) * st.radius;
-        const y3 = st.y;
-
-        const projScale = 760 / (760 + z3 * 0.55);
-        const sx = gx + (x3 * Math.cos(skew) - y3 * Math.sin(skew)) * projScale;
-        const sy = gy + (z3 * tilt + y3) * projScale;
-
-        const twinkle = 0.55 + 0.45 * Math.sin(st.twinklePhase);
-        const r = Math.max(0.6, st.size * projScale * twinkle);
-
-        ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = st.color;
-        ctx.globalAlpha = Math.min(1, 0.45 + twinkle * 0.55);
-        ctx.fill();
-
-        if (r > 1.8) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, r * 2.6, 0, Math.PI * 2);
-          ctx.fillStyle = st.color;
-          ctx.globalAlpha = 0.14 * twinkle;
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Shooting Meteors (Electric Blue + White)
-      for (let i = meteors.length - 1; i >= 0; i--) {
-        const m = meteors[i];
-        m.x += m.vx;
-        m.y += m.vy;
-        m.life -= 0.015;
-        if (m.life <= 0 || m.x < -200 || m.y > H + 200) {
-          meteors.splice(i, 1);
-          continue;
-        }
-        const tx = m.x - (m.vx / Math.hypot(m.vx, m.vy)) * m.len;
-        const ty = m.y - (m.vy / Math.hypot(m.vx, m.vy)) * m.len;
-        const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.25, m.color);
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-
-        ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tx, ty);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.6;
-        ctx.globalAlpha = m.life;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = "#fff";
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      requestAnimationFrame(renderCosmos);
-    }
-
-    /* Warp Toggle */
-    const warpToggle = document.getElementById("warpToggle");
-    warpToggle.addEventListener("click", () => {
-      hyperMode = !hyperMode;
-      warpSpeed = hyperMode ? 3.8 : 1.0;
-      warpToggle.classList.toggle("hyper", hyperMode);
-      warpToggle.textContent = hyperMode ? "⚡ WARP: HYPER" : "✦ WARP: CRUISE";
-      if (hyperMode) { spawnMeteor(); spawnMeteor(); }
-    });
-
-    /* Marquee */
-    const mt = document.getElementById("marqueeTrack");
-    const mHtml = MARQUEE_ITEMS.map(x => `<span class="m-item"><span class="m-star">✦</span>${x}</span>`).join("");
-    mt.innerHTML = mHtml + mHtml;
-
-    /* Advisories & 3D Tilt */
+    /* Render Vulnerability Class Cards */
     function sevClass(s) {
       const k = s.toLowerCase();
       return k === "critical" ? "sev-critical" : k === "high" ? "sev-high" : "sev-medium";
     }
 
-    function bindHoloFX() {
-      document.querySelectorAll(".holo-card").forEach(card => {
-        if (card.dataset.fx) return;
-        card.dataset.fx = "1";
-        card.addEventListener("mousemove", e => {
-          const r = card.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          card.style.setProperty("--mx", `${x}px`);
-          card.style.setProperty("--my", `${y}px`);
-          const rx = ((y / r.height) - 0.5) * -8;
-          const ry = ((x / r.width) - 0.5) * 8;
-          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-        });
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)";
-        });
-      });
-    }
-
-    function renderAdvisories(filter = "all") {
+    function renderClasses(filter = "all") {
       const grid = document.getElementById("advisoryGrid");
-      const list = filter === "all" ? ADVISORIES : ADVISORIES.filter(a => a.category === filter);
-      grid.innerHTML = list.map((a, i) => `
-        <article class="holo-card reveal visible" style="transition-delay:${i * 55}ms">
-          <div class="adv-top">
-            <span class="adv-id mono">${a.id} · ${a.target}</span>
+      const list = filter === "all" ? CLASSES : CLASSES.filter(a => a.category === filter);
+      grid.innerHTML = list.map(a => `
+        <article class="card">
+          <div class="card-top">
+            <span class="card-id mono">${a.id} · ${a.target}</span>
             <span class="sev-pill mono ${sevClass(a.severity)}">${a.severity.toUpperCase()} · CVSS ${a.cvss}</span>
           </div>
           <h3>${a.title}</h3>
           <p>${a.summary}</p>
           <div class="tag-row mono">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-          <div class="adv-foot">
+          <div class="card-foot">
             <span class="status-ok mono">● ${a.status}</span>
             <button class="read-btn" onclick="openModal('${a.id}')">View Class Profile →</button>
           </div>
         </article>
       `).join("");
-      bindHoloFX();
     }
 
-    /* Live Terminal */
-    let termTimers = [];
-    const TERM_LINES = [
-      { d: 100,  h: `<span class="c-bright">pulse@sec-node:~$</span> <span class="c-white">pulse-record --nda-safe</span>` },
-      { d: 550,  h: `<span class="c-ice">[TOTAL]</span> <span class="c-white">504</span> validated vulnerabilities reported` },
-      { d: 1050, h: `<span class="c-bright">[SEVERITY]</span> <span class="c-white">44 Critical</span> · <span class="c-neon">203 High</span> · 257 Med/Low` },
-      { d: 1550, h: `<span class="c-ice">[NDA STATUS]</span> Private programs · vendor details withheld under NDA` },
-      { d: 2050, h: `<span class="c-neon">[VERIFY]</span> Private proof &amp; references available on direct request` },
-      { d: 2550, h: `<span class="c-bright">[CONTACT]</span> <span class="c-white">PULSE</span> · <span class="c-ice">pulseme12@proton.me</span><span class="cursor"></span>` }
-    ];
-
-    function runTerminalDemo() {
-      termTimers.forEach(clearTimeout);
-      termTimers = [];
-      const el = document.getElementById("termStream");
-      el.innerHTML = "";
-      TERM_LINES.forEach(step => {
-        termTimers.push(setTimeout(() => {
-          const div = document.createElement("div");
-          div.className = "t-line";
-          div.innerHTML = step.h;
-          el.appendChild(div);
-        }, step.d));
-      });
-    }
-
-    /* Scroll Reveal, Counters & Warp Boost */
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add("visible");
-          e.target.querySelectorAll(".counter").forEach(runCounter);
-          e.target.querySelectorAll(".bar-fill").forEach(b => {
-            b.style.width = `${b.dataset.width}%`;
-          });
-          obs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    function runCounter(el) {
-      if (el.dataset.done) return;
-      el.dataset.done = "1";
-      const target = Number(el.dataset.target);
-      const dec = el.dataset.dec || "";
-      const start = performance.now();
-      function frame(now) {
-        const p = Math.min(1, (now - start) / 1000);
-        const val = Math.round((1 - Math.pow(1 - p, 3)) * target);
-        el.textContent = p >= 1 ? `${target}${dec}` : `${val}`;
-        if (p < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    window.addEventListener("scroll", () => {
-      const h = document.documentElement;
-      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
-      document.getElementById("scrollBar").style.width = `${pct}%`;
-      const dy = Math.abs(window.scrollY - lastScrollY);
-      lastScrollY = window.scrollY;
-      scrollBoost = Math.min(5.5, scrollBoost + dy * 0.03);
-    }, { passive: true });
-
-    /* Modal & Copy */
     function openModal(id) {
-      const a = ADVISORIES.find(x => x.id === id);
+      const a = CLASSES.find(x => x.id === id);
       if (!a) return;
       document.getElementById("modalMeta").textContent = `${a.id} · ${a.severity.toUpperCase()} (CVSS ${a.cvss}) · ${a.target}`;
       document.getElementById("modalTitle").textContent = a.title;
       document.getElementById("modalBody").innerHTML = `
-        <div><div class="modal-label mono">Technical Overview</div><p>${a.details.overview}</p></div>
-        <div><div class="modal-label mono">Business Impact</div><p>${a.details.impact}</p></div>
-        <div><div class="modal-label mono">Remediation Guidance</div><p>${a.details.remediation}</p></div>
+        <div><div class="modal-label mono">Technical Scope</div><p>${a.details.overview}</p></div>
+        <div><div class="modal-label mono">Impact &amp; Confidentiality</div><p>${a.details.impact}</p></div>
+        <div><div class="modal-label mono">Remediation Standard</div><p>${a.details.remediation}</p></div>
         <div class="tag-row mono">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
       `;
       document.getElementById("advisoryModal").classList.add("open");
@@ -2127,8 +1542,8 @@
     function copyText(text, btn) {
       navigator.clipboard.writeText(text).then(() => {
         const prev = btn.textContent;
-        btn.textContent = "✓ Copied!";
-        setTimeout(() => btn.textContent = prev, 1500);
+        btn.textContent = "Copied";
+        setTimeout(() => btn.textContent = prev, 1400);
       });
     }
 
@@ -2146,20 +1561,11 @@
       if (!e.target.matches(".filter-btn")) return;
       document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
       e.target.classList.add("active");
-      renderAdvisories(e.target.dataset.filter);
+      renderClasses(e.target.dataset.filter);
     });
 
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-
-    renderAdvisories("all");
-    bindHoloFX();
-    document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
-    initCosmos();
-    resizeFxCanvas();
-    spawnMeteor();
-    renderCosmos();
-    renderFxOverlay();
-    runTerminalDemo();
+    renderClasses("all");
   </script>
 </body>
 </html>
