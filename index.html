@@ -52,7 +52,7 @@
     code, .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
     a { color: inherit; text-decoration: none; }
 
-    /* Single Ultra-Fast GPU-Composited Deep-Space Canvas */
+    /* Subtle Static Ambient Starfield Canvas */
     #spaceCanvas {
       position: fixed;
       inset: 0;
@@ -61,70 +61,6 @@
       z-index: -1;
       pointer-events: none;
       display: block;
-    }
-
-    /* GPU-Only Precision Reticle (uses transform: translate3d ONLY — zero layout/paint cost) */
-    #cursorRing {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 28px;
-      height: 28px;
-      margin: -14px 0 0 -14px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(56, 189, 248, 0.72);
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0;
-      will-change: transform, opacity;
-      transition: width 0.18s ease, height 0.18s ease, margin 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
-    }
-
-    #cursorRing.hover {
-      width: 38px;
-      height: 38px;
-      margin: -19px 0 0 -19px;
-      border-color: #ffffff;
-    }
-
-    #cursorRing.down {
-      width: 20px;
-      height: 20px;
-      margin: -10px 0 0 -10px;
-      border-color: var(--blue-bright);
-    }
-
-    /* Clean GPU Sonar Ripple on Click */
-    .pulse-ping {
-      position: fixed;
-      width: 14px;
-      height: 14px;
-      margin: -7px 0 0 -7px;
-      border-radius: 50%;
-      border: 1.5px solid var(--blue-bright);
-      pointer-events: none;
-      z-index: 9998;
-      will-change: transform, opacity;
-      animation: sonarPing 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes sonarPing {
-      0%   { transform: scale(1); opacity: 0.85; }
-      100% { transform: scale(7.5); opacity: 0; }
-    }
-
-    /* Top Scroll Indicator (transform: scaleX — 100% GPU composited) */
-    .scroll-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      z-index: 300;
-      background: linear-gradient(90deg, var(--blue-core), var(--blue-bright));
-      transform-origin: left center;
-      transform: scaleX(0);
-      will-change: transform;
     }
 
     .container {
@@ -543,13 +479,6 @@
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transform-origin: left center;
-      animation: growBar 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes growBar {
-      from { transform: scaleX(0); }
-      to   { transform: scaleX(1); }
     }
 
     .bar-fill.crit { background: linear-gradient(90deg, var(--blue-bright), #ffffff); }
@@ -852,19 +781,15 @@
       .bar-row { grid-template-columns: 1fr; gap: 6px; }
       .bar-count { text-align: left; }
       .hero { padding: 48px 0 32px; }
-      #cursorRing { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #spaceCanvas, #cursorRing { display: none; }
-      .bar-fill { animation: none; }
+      #spaceCanvas { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="scroll-bar" id="scrollBar"></div>
   <canvas id="spaceCanvas" aria-hidden="true"></canvas>
-  <div id="cursorRing" aria-hidden="true"></div>
 
   <header>
     <div class="container nav-inner">
@@ -1289,99 +1214,46 @@
     ];
 
     /* =========================================================================
-       HIGH-FPS (60-120Hz) BLACK & BLUE DEEP-SPACE GALAXY ENGINE
-       - Zero ctx.shadowBlur, zero per-frame gradient allocation, zero CSS blur()
-       - Pre-baked offscreen star sprites + delta-time normalized animation
+       CALM, MINIMALIST BLACK & BLUE AMBIENT STARFIELD
+       - Subtle slow drift only: zero warp stars, zero parallax, zero cursor FX
        ========================================================================= */
-    (function initHighFpsSpace() {
+    (function initCalmSpace() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const canvas = document.getElementById("spaceCanvas");
       const ctx = canvas.getContext("2d", { alpha: false });
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-      // Pre-bake tiny glow sprites once so drawImage is pure GPU blit
-      function makeStarSprite(inner, outer) {
-        const c = document.createElement("canvas");
-        c.width = c.height = 16;
-        const g = c.getContext("2d");
-        const rad = g.createRadialGradient(8, 8, 0.5, 8, 8, 8);
-        rad.addColorStop(0, inner);
-        rad.addColorStop(0.35, outer);
-        rad.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = rad;
-        g.fillRect(0, 0, 16, 16);
-        return c;
-      }
-
-      const sprites = [
-        makeStarSprite("#ffffff", "rgba(56, 189, 248, 0.55)"),
-        makeStarSprite("#e0f2fe", "rgba(59, 130, 246, 0.55)"),
-        makeStarSprite("#93c5fd", "rgba(37, 99, 235, 0.45)")
-      ];
-
-      let W = 0, H = 0, CX = 0, CY = 0;
-      let coreCanvas = null;
+      let W = 0, H = 0;
       let stars = [];
-      let dust = [];
-      let mx = 0, my = 0, tmx = 0, tmy = 0;
-
-      function buildCoreCache() {
-        const size = Math.min(W, H) * 0.85;
-        coreCanvas = document.createElement("canvas");
-        coreCanvas.width = coreCanvas.height = Math.max(256, Math.round(size));
-        const g = coreCanvas.getContext("2d");
-        const r = coreCanvas.width * 0.5;
-        const grad = g.createRadialGradient(r, r, 0, r, r, r);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
-        grad.addColorStop(0.35, "rgba(37, 99, 235, 0.09)");
-        grad.addColorStop(0.75, "rgba(29, 78, 216, 0.03)");
-        grad.addColorStop(1, "rgba(2, 5, 12, 0)");
-        g.fillStyle = grad;
-        g.fillRect(0, 0, coreCanvas.width, coreCanvas.height);
-      }
+      let bgGrad = null;
 
       function resize() {
         W = window.innerWidth;
         H = window.innerHeight;
-        CX = W * 0.5;
-        CY = H * 0.44;
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        buildCoreCache();
+
+        bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.15, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.85);
+        bgGrad.addColorStop(0, "#07142b");
+        bgGrad.addColorStop(0.55, "#030816");
+        bgGrad.addColorStop(1, "#02050c");
 
         stars = [];
-        const arms = 3;
-        const maxR = Math.min(W, H) * 0.62;
-        for (let i = 0; i < 240; i++) {
-          const arm = i % arms;
-          const frac = Math.pow(Math.random(), 0.78);
+        const colors = ["#ffffff", "#bfdbfe", "#60a5fa", "#38bdf8"];
+        for (let i = 0; i < 85; i++) {
           stars.push({
-            r: 22 + frac * maxR,
-            a: (arm * (Math.PI * 2 / arms)) + frac * 3.8 + (Math.random() - 0.5) * (0.45 + frac * 0.6),
-            y: (Math.random() - 0.5) * 26,
-            spd: 0.06 + (1 - frac) * 0.11,
-            sz: (1 - frac * 0.4) * (4.5 + Math.random() * 5.5),
-            sp: sprites[i % sprites.length]
-          });
-        }
-
-        dust = [];
-        for (let i = 0; i < 90; i++) {
-          dust.push({
-            x: (Math.random() - 0.5) * W * 2,
-            y: (Math.random() - 0.5) * H * 2,
-            z: Math.random() * 1200 + 100
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.7 + Math.random() * 1.1,
+            vy: -4 - Math.random() * 7,
+            a: 0.18 + Math.random() * 0.42,
+            c: colors[i % colors.length]
           });
         }
       }
 
       window.addEventListener("resize", resize, { passive: true });
-      window.addEventListener("pointermove", e => {
-        tmx = (e.clientX / W - 0.5) * 2;
-        tmy = (e.clientY / H - 0.5) * 2;
-      }, { passive: true });
-
       resize();
       let lastT = performance.now();
 
@@ -1391,111 +1263,25 @@
         const dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
 
-        mx += (tmx - mx) * Math.min(1, dt * 4.5);
-        my += (tmy - my) * Math.min(1, dt * 4.5);
-
-        ctx.fillStyle = "#02050c";
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
-
-        const gx = CX - mx * 36;
-        const gy = CY - my * 24;
-
-        // Cached galactic blue core (1 GPU blit)
-        if (coreCanvas) {
-          ctx.drawImage(coreCanvas, gx - coreCanvas.width * 0.5, gy - coreCanvas.height * 0.5);
-        }
-
-        // Subtle depth starfield
-        const focal = 420;
-        ctx.fillStyle = "#93c5fd";
-        for (let i = 0; i < dust.length; i++) {
-          const d = dust[i];
-          d.z -= 85 * dt;
-          if (d.z <= 20) {
-            d.x = (Math.random() - 0.5) * W * 2;
-            d.y = (Math.random() - 0.5) * H * 2;
-            d.z = 1200;
-          }
-          const sx = CX + (d.x / d.z) * focal - mx * 16;
-          const sy = CY + (d.y / d.z) * focal - my * 12;
-          if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
-          const sz = Math.max(0.9, (1 - d.z / 1200) * 2.1);
-          ctx.globalAlpha = Math.min(0.75, (1200 - d.z) / 950);
-          ctx.fillRect(sx, sy, sz, sz);
-        }
-        ctx.globalAlpha = 1;
-
-        // Rotating 3D spiral galaxy (pre-baked sprites)
-        const tilt = 0.52 + my * 0.06;
-        const cosSkew = Math.cos(mx * 0.08);
-        const sinSkew = Math.sin(mx * 0.08);
 
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
-          s.a += s.spd * dt;
-          const x3 = Math.cos(s.a) * s.r;
-          const z3 = Math.sin(s.a) * s.r;
-          const proj = 780 / (780 + z3 * 0.55);
-          const sx = gx + (x3 * cosSkew - s.y * sinSkew) * proj;
-          const sy = gy + (z3 * tilt + s.y) * proj;
-          const drawSz = s.sz * proj;
-          ctx.drawImage(s.sp, sx - drawSz * 0.5, sy - drawSz * 0.5, drawSz, drawSz);
+          s.y += s.vy * dt;
+          if (s.y < -4) {
+            s.y = H + 4;
+            s.x = Math.random() * W;
+          }
+          ctx.globalAlpha = s.a;
+          ctx.fillStyle = s.c;
+          ctx.fillRect(s.x, s.y, s.r, s.r);
         }
+        ctx.globalAlpha = 1;
       }
 
       requestAnimationFrame(tick);
     })();
-
-    /* GPU-Composited Precision Cursor Ring & Subtle Click Sonar */
-    (function initPointerFX() {
-      if (window.matchMedia("(pointer: coarse)").matches) return;
-      const ring = document.getElementById("cursorRing");
-      let rx = -100, ry = -100, tx = -100, ty = -100, active = false;
-
-      window.addEventListener("pointermove", e => {
-        tx = e.clientX;
-        ty = e.clientY;
-        if (!active) { rx = tx; ry = ty; active = true; ring.style.opacity = "1"; }
-        const over = Boolean(e.target && e.target.closest && e.target.closest("a, button, .card, .platform-item"));
-        ring.classList.toggle("hover", over);
-      }, { passive: true });
-
-      window.addEventListener("pointerdown", e => {
-        ring.classList.add("down");
-        const ping = document.createElement("span");
-        ping.className = "pulse-ping";
-        ping.style.left = `${e.clientX}px`;
-        ping.style.top = `${e.clientY}px`;
-        document.body.appendChild(ping);
-        ping.addEventListener("animationend", () => ping.remove(), { once: true });
-      }, { passive: true });
-
-      window.addEventListener("pointerup", () => ring.classList.remove("down"), { passive: true });
-
-      function loop() {
-        if (active) {
-          rx += (tx - rx) * 0.24;
-          ry += (ty - ry) * 0.24;
-          ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-        }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-
-    /* Scroll Progress (GPU transform: scaleX) */
-    const scrollBar = document.getElementById("scrollBar");
-    let scrollTicking = false;
-    window.addEventListener("scroll", () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      requestAnimationFrame(() => {
-        const h = document.documentElement;
-        const ratio = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
-        scrollBar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
-        scrollTicking = false;
-      });
-    }, { passive: true });
 
     /* Render Vulnerability Class Cards */
     function sevClass(s) {
