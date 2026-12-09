@@ -381,12 +381,12 @@
       to   { height: 14px; opacity: 1; }
     }
 
-    /* Chat Viewport */
+    /* Chat Viewport (no smooth-scroll fighting streaming!) */
     .messages-wrap {
       flex: 1;
       overflow-y: auto;
       padding: 28px 20px 20px;
-      scroll-behavior: smooth;
+      contain: layout style;
     }
 
     .messages-inner {
@@ -954,7 +954,7 @@
         <div class="endpoint-chip mono">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="status-dot" id="connDot"></span>
-            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Hermes-3-8B · Online</span>
+            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pulse AI · Online</span>
           </div>
           <span style="color:var(--cyan);font-size:0.7rem;">LIVE</span>
         </div>
@@ -968,11 +968,10 @@
           <button class="icon-btn" id="openSbBtn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
           <div class="model-pill mono">
             <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span id="activeModelLabel">Pulse AI · Hermes-3-8B</span>
+            <span id="activeModelLabel">Pulse AI</span>
           </div>
         </div>
         <div class="tb-right">
-          <span class="mono" id="speedReadout" style="font-size:0.75rem;color:var(--blue-bright);"></span>
           <button class="icon-btn" onclick="exportChat()" title="Export conversation as Markdown">Export</button>
         </div>
       </header>
@@ -987,8 +986,8 @@
           <button class="send-btn" id="sendBtn" onclick="handleSendOrStop()">Send →</button>
         </div>
         <div class="composer-hint mono">
-          <span id="modeHint">Live neural chat · Hermes-3-Llama-3.1-8B · 16K context</span>
-          <span>PULSE AI · 60–120 FPS Neural Engine</span>
+          <span id="modeHint">Pulse AI · Live Neural Chat</span>
+          <span>PULSE AI</span>
         </div>
       </div>
     </main>
@@ -996,9 +995,9 @@
 
   <script>
     /* =========================================================================
-       PERMANENTLY WIRED BACKEND (HERMES-3-LLAMA-3.1-8B)
+       LIVE BACKEND CONFIG
        ========================================================================= */
-    const STORAGE_KEY = "pulse_ai_hermes_v2";
+    const STORAGE_KEY = "pulse_ai_v3";
     const BACKEND = {
       baseUrl: "https://computation-quiet-ken-trans.trycloudflare.com/v1",
       model: "hermes-3-8b",
@@ -1056,7 +1055,7 @@
     (function initNeuralCanvas() {
       const canvas = document.getElementById("neuralCanvas");
       const ctx = canvas.getContext("2d", { alpha: false });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 1; // Soft ambient background at 1x = 4x fewer pixels on HiDPI, locked max FPS
 
       function makeSprite(core, glow) {
         const c = document.createElement("canvas");
@@ -1349,9 +1348,9 @@
        ========================================================================= */
     function updateStatusBadges() {
       document.getElementById("connDot").classList.remove("demo");
-      document.getElementById("connLabel").textContent = "Hermes-3-8B · Live";
-      document.getElementById("activeModelLabel").textContent = "Pulse AI · Hermes-3-8B";
-      document.getElementById("modeHint").textContent = "Direct live stream · Hermes-3-Llama-3.1-8B · Human-style chat";
+      document.getElementById("connLabel").textContent = "Pulse AI · Online";
+      document.getElementById("activeModelLabel").textContent = "Pulse AI";
+      document.getElementById("modeHint").textContent = "Pulse AI · Live Neural Chat";
     }
 
     function renderSidebar() {
@@ -1378,7 +1377,7 @@
               <div class="orb-core"></div>
             </div>
             <h1>Talk to <span class="accent-grad">Pulse AI</span></h1>
-            <p>Powered directly by <strong>Hermes-3-Llama-3.1-8B</strong>—natural, human-like conversation with live streaming, zero setup, and a 60–120 FPS neural engine.</p>
+            <p>Natural, human-like conversation with silky real-time streaming and an interactive black &amp; electric-blue neural interface.</p>
             <div class="starter-grid">
               ${STARTERS.map((s, idx) => `
                 <button class="starter-card" onclick="useStarter(${idx})">
@@ -1406,8 +1405,7 @@
 
         const actions = m.role === "assistant" && !isLastStreaming ? `
           <div class="msg-meta mono">
-            <span>${m.model || "pulse-ai"}</span>
-            ${m.tps ? `<span>· ${m.tps} tok/s</span>` : ""}
+            <span>Pulse AI</span>
             <button class="meta-action" onclick="copyMsg(${idx})">Copy</button>
             ${idx === chat.messages.length - 1 ? `<button class="meta-action" onclick="regenerateLast()">↻ Regenerate</button>` : ""}
           </div>
@@ -1487,19 +1485,60 @@
     async function streamAssistantReply(chat) {
       const assistantMsg = {
         role: "assistant",
-        content: "",
-        model: BACKEND.model
+        content: ""
       };
       chat.messages.push(assistantMsg);
       setStreamingUI(true);
       renderMessages();
 
       const liveBubble = document.getElementById("activeStreamBubble");
-      const speedEl = document.getElementById("speedReadout");
+      const wrap = document.getElementById("messagesWrap");
+
+      // Prepare ultra-fast text node + blinking cursor inside the live bubble (zero innerHTML re-parse during streaming!)
+      let streamTextNode = null;
+      let displayedLen = 0;
+      let streamDone = false;
+      let glideRaf = 0;
+
+      function startSmoothGlide() {
+        function step() {
+          const full = assistantMsg.content;
+          if (displayedLen < full.length) {
+            if (!streamTextNode && liveBubble) {
+              liveBubble.innerHTML = `<span style="white-space:pre-wrap;"></span><span class="stream-cursor"></span>`;
+              streamTextNode = liveBubble.firstChild;
+            }
+            const behind = full.length - displayedLen;
+            // Glide smoothly at native 60-120 FPS (1-4 chars per frame depending on backlog)
+            const take = behind > 40 ? Math.ceil(behind * 0.25) : behind > 12 ? 2 : 1;
+            displayedLen = Math.min(full.length, displayedLen + take);
+            if (streamTextNode) {
+              streamTextNode.textContent = full.slice(0, displayedLen);
+              const nearBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 140;
+              if (nearBottom) wrap.scrollTop = wrap.scrollHeight;
+            }
+          }
+          if (!streamDone || displayedLen < full.length) {
+            glideRaf = requestAnimationFrame(step);
+          } else {
+            finishStream();
+          }
+        }
+        glideRaf = requestAnimationFrame(step);
+      }
+
+      let finalized = false;
+      function finishStream() {
+        if (finalized) return;
+        finalized = true;
+        cancelAnimationFrame(glideRaf);
+        setStreamingUI(false);
+        persist();
+        renderMessages();
+      }
 
       abortCtrl = new AbortController();
-      const startTime = performance.now();
-      let tokenApprox = 0;
+      startSmoothGlide();
 
       try {
         const payloadMsgs = [{ role: "system", content: BACKEND.systemPrompt }];
@@ -1528,7 +1567,6 @@
         const reader = resp.body.getReader();
         const decoder = new TextDecoder();
         let buf = "";
-        let lastRender = 0;
 
         while (true) {
           const { value, done } = await reader.read();
@@ -1537,7 +1575,6 @@
           const lines = buf.split("\n");
           buf = lines.pop() || "";
 
-          let gotChunk = false;
           for (const line of lines) {
             const trimmed = line.trim();
             if (!trimmed.startsWith("data:")) continue;
@@ -1547,35 +1584,19 @@
               const json = JSON.parse(dataStr);
               const delta = json.choices?.[0]?.delta || {};
               const chunk = (delta.reasoning_content ? delta.reasoning_content : "") + (delta.content || "");
-              if (chunk) {
-                assistantMsg.content += chunk;
-                tokenApprox++;
-                gotChunk = true;
-              }
+              if (chunk) assistantMsg.content += chunk;
             } catch {}
-          }
-
-          const now = performance.now();
-          if (gotChunk && now - lastRender > 70) {
-            lastRender = now;
-            const sec = Math.max(0.05, (now - startTime) / 1000);
-            assistantMsg.tps = (tokenApprox / sec).toFixed(1);
-            speedEl.textContent = `${assistantMsg.tps} tok/s`;
-            // Update ONLY the active streaming bubble in place — zero DOM thrash or lag!
-            if (liveBubble) {
-              liveBubble.innerHTML = renderMarkdown(assistantMsg.content) + `<span class="stream-cursor"></span>`;
-              scrollToBottom();
-            }
           }
         }
       } catch (err) {
         if (err.name !== "AbortError") {
-          assistantMsg.content += `\n\n**Backend Offline:** \`${err.message}\`\n\nThe Hermes-3-8B server may be restarting or its tunnel expired—try again in a moment.`;
+          assistantMsg.content += `\n\n**Connection issue:** \`${err.message}\`\n\nPlease try again in a moment.`;
         }
       } finally {
-        setStreamingUI(false);
-        persist();
-        renderMessages();
+        streamDone = true;
+        if (abortCtrl && abortCtrl.signal.aborted) {
+          finishStream();
+        }
       }
     }
 
