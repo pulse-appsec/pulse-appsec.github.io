@@ -46,7 +46,7 @@
     code, pre, .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
     button { font-family: inherit; color: inherit; cursor: pointer; }
 
-    /* High-FPS Animated Neural Galaxy Canvas */
+    /* High-FPS Animated Neural Galaxy Canvas (dedicated GPU layer) */
     #neuralCanvas {
       position: fixed;
       inset: 0;
@@ -55,6 +55,8 @@
       z-index: 0;
       pointer-events: none;
       display: block;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     /* GPU Cursor Reticle */
@@ -353,7 +355,7 @@
       white-space: nowrap;
     }
 
-    /* Animated Voice/Token Equalizer in Topbar (activates while streaming) */
+    /* GPU-only Equalizer (uses transform: scaleY — ZERO layout reflow while streaming!) */
     .eq-bars {
       display: inline-flex;
       align-items: flex-end;
@@ -363,10 +365,12 @@
 
     .eq-bars span {
       width: 2.5px;
-      height: 4px;
+      height: 14px;
       border-radius: 2px;
       background: var(--cyan);
-      transition: height 0.2s ease;
+      transform-origin: bottom center;
+      transform: scaleY(0.28);
+      will-change: transform, opacity;
     }
 
     body.streaming .eq-bars span {
@@ -377,8 +381,8 @@
     body.streaming .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
 
     @keyframes eqBounce {
-      from { height: 3px; opacity: 0.55; }
-      to   { height: 14px; opacity: 1; }
+      from { transform: scaleY(0.22); opacity: 0.55; }
+      to   { transform: scaleY(1); opacity: 1; }
     }
 
     /* Chat Viewport (no smooth-scroll fighting streaming!) */
@@ -1629,28 +1633,44 @@
       const liveBubble = document.getElementById("activeStreamBubble");
       const wrap = document.getElementById("messagesWrap");
 
-      // Prepare ultra-fast text node + blinking cursor inside the live bubble (zero innerHTML re-parse during streaming!)
+      // Prepare ultra-fast Text node + blinking cursor (zero forced sync layout during streaming!)
       let streamTextNode = null;
       let displayedLen = 0;
       let streamDone = false;
       let glideRaf = 0;
+      let stickToBottom = true;
+      let scrollFrameTick = 0;
+
+      function onUserScroll() {
+        stickToBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 120;
+      }
+      wrap.addEventListener("scroll", onUserScroll, { passive: true });
 
       function startSmoothGlide() {
         function step() {
           const full = assistantMsg.content;
           if (displayedLen < full.length) {
             if (!streamTextNode && liveBubble) {
-              liveBubble.innerHTML = `<span style="white-space:pre-wrap;"></span><span class="stream-cursor"></span>`;
-              streamTextNode = liveBubble.firstChild;
+              liveBubble.textContent = "";
+              const span = document.createElement("span");
+              span.style.whiteSpace = "pre-wrap";
+              streamTextNode = document.createTextNode("");
+              span.appendChild(streamTextNode);
+              const cur = document.createElement("span");
+              cur.className = "stream-cursor";
+              liveBubble.appendChild(span);
+              liveBubble.appendChild(cur);
             }
             const behind = full.length - displayedLen;
-            // Glide smoothly at native 60-120 FPS (1-4 chars per frame depending on backlog)
-            const take = behind > 40 ? Math.ceil(behind * 0.25) : behind > 12 ? 2 : 1;
-            displayedLen = Math.min(full.length, displayedLen + take);
+            const take = behind > 36 ? Math.ceil(behind * 0.28) : behind > 10 ? 2 : 1;
+            const nextSlice = full.slice(displayedLen, displayedLen + take);
+            displayedLen += nextSlice.length;
             if (streamTextNode) {
-              streamTextNode.textContent = full.slice(0, displayedLen);
-              const nearBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 140;
-              if (nearBottom) wrap.scrollTop = wrap.scrollHeight;
+              // appendData mutates only the tail of the Text node — zero full-string diffing!
+              streamTextNode.appendData(nextSlice);
+              if (stickToBottom && (++scrollFrameTick & 3) === 0) {
+                wrap.scrollTop = 1e9; // Write-only scroll — zero forced synchronous scrollHeight read!
+              }
             }
           }
           if (!streamDone || displayedLen < full.length) {
@@ -1667,6 +1687,7 @@
         if (finalized) return;
         finalized = true;
         cancelAnimationFrame(glideRaf);
+        wrap.removeEventListener("scroll", onUserScroll);
         setStreamingUI(false);
         persist();
         renderMessages();
