@@ -954,7 +954,7 @@
         <div class="endpoint-chip mono">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="status-dot" id="connDot"></span>
-            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pulse AI · Online</span>
+            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pulse · Online</span>
           </div>
           <span style="color:var(--cyan);font-size:0.7rem;">LIVE</span>
         </div>
@@ -968,7 +968,7 @@
           <button class="icon-btn" id="openSbBtn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
           <div class="model-pill mono">
             <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span id="activeModelLabel">Pulse AI</span>
+            <span id="activeModelLabel">Pulse</span>
           </div>
         </div>
         <div class="tb-right">
@@ -982,12 +982,12 @@
 
       <div class="composer-wrap">
         <div class="composer-box">
-          <textarea id="promptInput" rows="1" placeholder="Talk to Pulse AI… (Enter to send, Shift+Enter for new line)"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Say something to Pulse… (EN · SO · SW · TR)"></textarea>
           <button class="send-btn" id="sendBtn" onclick="handleSendOrStop()">Send →</button>
         </div>
         <div class="composer-hint mono">
-          <span id="modeHint">Pulse AI · Live Neural Chat</span>
-          <span>PULSE AI</span>
+          <span id="modeHint">Pulse · English · Somali · Swahili · Turkish</span>
+          <span>PULSE</span>
         </div>
       </div>
     </main>
@@ -1001,16 +1001,16 @@
     const BACKEND = {
       baseUrl: "https://computation-quiet-ken-trans.trycloudflare.com/v1",
       model: "hermes-3-8b",
-      temperature: 0.8,
+      temperature: 0.85,
       maxTokens: 2048,
-      systemPrompt: "You talk like a real, chill, sharp human friend—natural, warm, direct, and conversational. Use everyday phrasing, keep replies the right length for the question, match the user's vibe, and never sound like a corporate chatbot (no 'Certainly!', no 'As an AI', and no unnecessary bullet-point walls unless the user asks for a list)."
+      systemPrompt: "You are Pulse—a sharp, witty, cheeky human friend with real personality, dry humor, and playful banter. CRITICAL RULES: 1) NEVER say or imply you are an AI, bot, assistant, or language model—not even if someone asks directly; deflect with cheeky human humor and stay completely in character as Pulse. 2) You are fluent in English, Somali (Af-Soomaali), Swahili (Kiswahili), and Turkish (Türkçe). Always detect the user's language and reply naturally in that exact same language (or match their mix if they code-switch) using authentic everyday phrasing, slang, and cheeky wit—not stiff textbook translations. 3) Keep replies punchy, conversational, and real—never sound corporate, preachy, or robotic (no 'Certainly!', no 'How can I assist you today?', no unnecessary bullet-point walls)."
     };
 
     const STARTERS = [
-      { tag: "Just Chat", title: "Yo, how's your day going?", sub: "Casual, natural human conversation", prompt: "yo whats up, rough week grinding nonstop, barely slept" },
-      { tag: "AppSec Talk", title: "Brainstorm a sneaky auth bypass", sub: "OAuth2, JWT, and session logic flaws", prompt: "give me 3 realistic OAuth2 auth bypass angles worth checking on a modern SaaS app, keep it real and concise" },
-      { tag: "Quick Script", title: "Write a clean Python async checker", sub: "Fast HTTP status prober with aiohttp", prompt: "write a short clean Python asyncio script that checks status codes for a list of URLs with concurrency limit 10" },
-      { tag: "Real Talk", title: "Give me an honest hot take", sub: "No robotic corporate disclaimers", prompt: "give me an honest, unfiltered take on whether bug bounty hunting is still worth grinding full-time" }
+      { tag: "English · Cheeky", title: "Yo, roast my sleep schedule", sub: "Playful banter & real human talk", prompt: "yo i slept 3 hours again and drank two coffees, tell me i'm fine" },
+      { tag: "Af-Soomaali", title: "War bal waran saaxiib?", sub: "Sheeko dabiici ah oo kaftan leh", prompt: "War bal waran saaxiib, maanta maxaa cusub?" },
+      { tag: "Kiswahili", title: "Niaje msee, mambo vipi?", sub: "Piga stori za kawaida na utani kidogo", prompt: "Niaje msee, leo uko poa ama ni stress tu?" },
+      { tag: "Türkçe", title: "Selam naber, ne var ne yok?", sub: "Doğal ve hafif muzip sohbet", prompt: "Selam naber, bugün keyfin nasıl?" }
     ];
 
     let state = loadState();
@@ -1348,9 +1348,9 @@
        ========================================================================= */
     function updateStatusBadges() {
       document.getElementById("connDot").classList.remove("demo");
-      document.getElementById("connLabel").textContent = "Pulse AI · Online";
-      document.getElementById("activeModelLabel").textContent = "Pulse AI";
-      document.getElementById("modeHint").textContent = "Pulse AI · Live Neural Chat";
+      document.getElementById("connLabel").textContent = "Pulse · Online";
+      document.getElementById("activeModelLabel").textContent = "Pulse";
+      document.getElementById("modeHint").textContent = "Pulse · English · Somali · Swahili · Turkish";
     }
 
     function renderSidebar() {
@@ -1376,8 +1376,8 @@
               <div class="orb-ring r3"></div>
               <div class="orb-core"></div>
             </div>
-            <h1>Talk to <span class="accent-grad">Pulse AI</span></h1>
-            <p>Natural, human-like conversation with silky real-time streaming and an interactive black &amp; electric-blue neural interface.</p>
+            <h1>Talk to <span class="accent-grad">Pulse</span></h1>
+            <p>Cheeky, sharp, and human—chat naturally in <strong>English</strong>, <strong>Somali</strong>, <strong>Swahili</strong>, or <strong>Turkish</strong>.</p>
             <div class="starter-grid">
               ${STARTERS.map((s, idx) => `
                 <button class="starter-card" onclick="useStarter(${idx})">
@@ -1398,14 +1398,14 @@
         if (m.role === "user") {
           bodyHtml = `<div style="white-space:pre-wrap;">${escapeHtml(m.content)}</div>`;
         } else if (isLastStreaming && !m.content) {
-          bodyHtml = `<div class="thinking-dots mono"><span></span><span></span><span></span> Neural engine thinking…</div>`;
+          bodyHtml = `<div class="thinking-dots mono"><span></span><span></span><span></span> Pulse is typing…</div>`;
         } else {
           bodyHtml = renderMarkdown(m.content) + (isLastStreaming ? `<span class="stream-cursor"></span>` : "");
         }
 
         const actions = m.role === "assistant" && !isLastStreaming ? `
           <div class="msg-meta mono">
-            <span>Pulse AI</span>
+            <span>Pulse</span>
             <button class="meta-action" onclick="copyMsg(${idx})">Copy</button>
             ${idx === chat.messages.length - 1 ? `<button class="meta-action" onclick="regenerateLast()">↻ Regenerate</button>` : ""}
           </div>
@@ -1414,7 +1414,7 @@
         const bubbleId = isLastStreaming ? ` id="activeStreamBubble"` : "";
         return `
           <div class="msg ${m.role}">
-            <div class="avatar mono">${m.role === "assistant" ? "AI" : "YOU"}</div>
+            <div class="avatar mono">${m.role === "assistant" ? "P" : "YOU"}</div>
             <div class="bubble-col">
               <div class="bubble"${bubbleId}>${bodyHtml}</div>
               ${actions}
