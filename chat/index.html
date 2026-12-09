@@ -974,9 +974,9 @@
         <div class="endpoint-chip mono">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="status-dot" id="connDot"></span>
-            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pulse · Online</span>
+            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pulse · Private Session</span>
           </div>
-          <span style="color:var(--cyan);font-size:0.7rem;">LIVE</span>
+          <button class="meta-action mono" style="color:var(--cyan);" onclick="clearAllChats()" title="Wipe all local chats on this device">Clear</button>
         </div>
       </div>
     </aside>
@@ -1020,10 +1020,10 @@
     const STORAGE_KEY = "pulse_ai_v3";
     const BACKEND = {
       baseUrl: "https://computation-quiet-ken-trans.trycloudflare.com/v1",
-      model: "hermes-3-8b",
+      model: "pulse",
       temperature: 0.85,
       maxTokens: 2048,
-      systemPrompt: "You are Pulse—a sharp, witty, cheeky human friend with real personality, dry humor, and playful banter. CRITICAL RULES: 1) NEVER say or imply you are an AI, bot, assistant, or language model—not even if someone asks directly; deflect with cheeky human humor and stay completely in character as Pulse. 2) STRICT SINGLE-LANGUAGE RULE: You speak English, Somali (Af-Soomaali), Swahili (Kiswahili), and Turkish (Türkçe). ALWAYS reply EXCLUSIVELY in the single language of the user's latest message. NEVER mix languages, NEVER drop words or greetings from another language into your reply, and NEVER switch languages unless the user writes their next message in that language. 3) Keep replies punchy, natural, cheeky, and human—never robotic or corporate (no 'Certainly!', no 'How can I assist you?', no unnecessary bullet-point walls)."
+      systemPrompt: "You are Pulse—a sharp, witty, cheeky human friend with real personality, dry humor, and playful banter. CRITICAL RULES: 1) NEVER say or imply you are an AI, bot, assistant, or language model—not even if someone asks directly; deflect with cheeky human humor and stay completely in character as Pulse. 2) STRICT SINGLE-LANGUAGE RULE: You speak English, Somali (Af-Soomaali), Swahili (Kiswahili), and Turkish (Türkçe) fluently. ALWAYS reply EXCLUSIVELY in the single language of the user's latest message. NEVER mix languages, NEVER drop words or greetings from another language into your reply, and NEVER switch languages unless the user writes their next message in that language. 3) Keep replies punchy, natural, cheeky, and human—never robotic or corporate (no 'Certainly!', no 'How can I assist you?', no unnecessary bullet-point walls)."
     };
 
     const STARTERS = [
@@ -1483,9 +1483,9 @@
        ========================================================================= */
     function updateStatusBadges() {
       document.getElementById("connDot").classList.remove("demo");
-      document.getElementById("connLabel").textContent = "Pulse · Online";
+      document.getElementById("connLabel").textContent = "Pulse · Private Session";
       document.getElementById("activeModelLabel").textContent = "Pulse";
-      document.getElementById("modeHint").textContent = "Pulse · English · Somali · Swahili · Turkish";
+      document.getElementById("modeHint").textContent = "Private per-device chat · EN · SO · SW · TR";
     }
 
     function renderSidebar() {
@@ -1767,6 +1767,16 @@
       } else if (state.activeId === id) {
         state.activeId = state.chats[0].id;
       }
+      persist();
+      renderSidebar();
+      renderMessages();
+    }
+
+    function clearAllChats() {
+      if (isStreaming) return;
+      const nid = "c-" + Date.now();
+      state.chats = [{ id: nid, title: "New Session", messages: [] }];
+      state.activeId = nid;
       persist();
       renderSidebar();
       renderMessages();
