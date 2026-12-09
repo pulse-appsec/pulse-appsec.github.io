@@ -1117,8 +1117,21 @@
       }
     }
 
+    function detectLangHint(text) {
+      const t = " " + text.toLowerCase().replace(/[^a-zçğıöşü'\s]/g, " ") + " ";
+      const trScore = (/[çğıöşü]/.test(t) ? 3 : 0) + (t.match(/\b(selam|naber|merhaba|nasılsın|nasilsin|ne|var|yok|ben|sen|değil|degil|evet|hayır|hayir|iyiyim|yapay|zeka|arkadaş|arkadas|abi|kanka|eyvallah|tamam|neden|bugün|bugun)\b/g) || []).length;
+      const soScore = (t.match(/\b(waran|saaxiib|maxaa|cusub|xagee|maqnayd|sidee|tahay|waan|fiicanahay|mahadsanid|haye|walaal|is|ka|war|maanta|waxaan|doonayaa|magacaygu|waa|sxb|nabad|subax|fiican|adiga|aniga|maxaad|samaynaysaa)\b/g) || []).length;
+      const swScore = (t.match(/\b(niaje|mambo|vipi|poa|sasa|habari|mzuri|msee|sijambo|shwari|leo|uko|wapi|wewe|mimi|sana|asante|karibu|ndiyo|hapana|tafadhali|rafiki|kweli|unasema|nini|jina|langu)\b/g) || []).length;
+      if (soScore >= 1 && soScore >= swScore && soScore >= trScore) return "Reply EXCLUSIVELY in natural Somali (Af-Soomaali). Do NOT use English.";
+      if (swScore >= 1 && swScore >= trScore) return "Reply EXCLUSIVELY in natural Swahili (Kiswahili). Do NOT use English.";
+      if (trScore >= 2) return "Reply EXCLUSIVELY in natural Turkish (Türkçe). Do NOT use English.";
+      return "Reply EXCLUSIVELY in natural English.";
+    }
+
     function buildPayloadMessages(chat) {
-      let sys = BACKEND.systemPrompt;
+      const lastUser = [...chat.messages].reverse().find(m => m && m.role === "user" && m.content);
+      const langRule = detectLangHint(lastUser ? lastUser.content : "");
+      let sys = BACKEND.systemPrompt + " " + langRule;
       if (memories.length) {
         sys += "\n\nPRIVATE USER MEMORY (facts this user shared across sessions on their device — remember and use naturally when relevant):\n- " + memories.join("\n- ");
       }
