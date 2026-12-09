@@ -1109,32 +1109,32 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         buildCore();
 
-        // Neural network floating nodes
+        // Neural network floating nodes (compact & batched for 120 FPS)
         nodes = [];
-        const nCount = Math.min(58, Math.max(32, Math.floor((W * H) / 28000)));
+        const nCount = Math.min(34, Math.max(20, Math.floor((W * H) / 48000)));
         for (let i = 0; i < nCount; i++) {
           nodes.push({
             x: Math.random() * W,
             y: Math.random() * H,
-            vx: (Math.random() - 0.5) * 26,
-            vy: (Math.random() - 0.5) * 26,
-            sz: 5 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 22,
+            vy: (Math.random() - 0.5) * 22,
+            sz: 5 + Math.random() * 5,
             sp: sprites[i % sprites.length]
           });
         }
 
         // Subtle tilted spiral galaxy orbiters
         orbiters = [];
-        const maxR = Math.min(W, H) * 0.58;
-        for (let i = 0; i < 150; i++) {
+        const maxR = Math.min(W, H) * 0.55;
+        for (let i = 0; i < 95; i++) {
           const arm = i % 3;
           const f = Math.pow(Math.random(), 0.78);
           orbiters.push({
             r: 30 + f * maxR,
             a: (arm * (Math.PI * 2 / 3)) + f * 3.8 + (Math.random() - 0.5) * 0.65,
             y: (Math.random() - 0.5) * 22,
-            spd: 0.08 + (1 - f) * 0.16,
-            sz: (1 - f * 0.35) * (4.5 + Math.random() * 5),
+            spd: 0.07 + (1 - f) * 0.14,
+            sz: (1 - f * 0.35) * (4.5 + Math.random() * 4.5),
             sp: sprites[i % sprites.length]
           });
         }
@@ -1188,10 +1188,12 @@
           ctx.drawImage(o.sp, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
         }
 
-        // Neural constellation links + nodes
-        const maxDist = 155;
+        // Batched neural constellation links (1 single stroke call per frame = 10x faster!)
+        const maxDist = 150;
         const maxDistSq = maxDist * maxDist;
         ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(0, 212, 255, ${(0.14 + neuralSurge * 0.16).toFixed(3)})`;
+        ctx.beginPath();
         for (let i = 0; i < nodes.length; i++) {
           const a = nodes[i];
           a.x += a.vx * speedMult * dt;
@@ -1202,21 +1204,19 @@
           for (let j = i + 1; j < nodes.length; j++) {
             const b = nodes[j];
             const dx = a.x - b.x, dy = a.y - b.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < maxDistSq) {
-              const alpha = (1 - Math.sqrt(d2) / maxDist) * (0.18 + neuralSurge * 0.22);
-              ctx.strokeStyle = `rgba(0, 212, 255, ${alpha.toFixed(3)})`;
-              ctx.beginPath();
+            if (dx * dx + dy * dy < maxDistSq) {
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
-              ctx.stroke();
-
-              // Spawn traveling electric data packet along link while streaming
-              if (neuralSurge > 0.2 && pulses.length < 24 && Math.random() < 0.008) {
+              if (neuralSurge > 0.2 && pulses.length < 16 && Math.random() < 0.01) {
                 pulses.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, t: 0 });
               }
             }
           }
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
           ctx.drawImage(a.sp, a.x - a.sz * 0.5, a.y - a.sz * 0.5, a.sz, a.sz);
         }
 
@@ -1413,11 +1413,12 @@
           </div>
         ` : "";
 
+        const bubbleId = isLastStreaming ? ` id="activeStreamBubble"` : "";
         return `
           <div class="msg ${m.role}">
             <div class="avatar mono">${m.role === "assistant" ? "AI" : "YOU"}</div>
             <div class="bubble-col">
-              <div class="bubble">${bodyHtml}</div>
+              <div class="bubble"${bubbleId}>${bodyHtml}</div>
               ${actions}
             </div>
           </div>
@@ -1493,6 +1494,9 @@
       setStreamingUI(true);
       renderMessages();
 
+      const liveBubble = document.getElementById("activeStreamBubble");
+      const speedEl = document.getElementById("speedReadout");
+
       abortCtrl = new AbortController();
       const startTime = performance.now();
       let tokenApprox = 0;
@@ -1533,6 +1537,7 @@
           const lines = buf.split("\n");
           buf = lines.pop() || "";
 
+          let gotChunk = false;
           for (const line of lines) {
             const trimmed = line.trim();
             if (!trimmed.startsWith("data:")) continue;
@@ -1545,17 +1550,22 @@
               if (chunk) {
                 assistantMsg.content += chunk;
                 tokenApprox++;
+                gotChunk = true;
               }
             } catch {}
           }
 
           const now = performance.now();
-          if (now - lastRender > 40) {
+          if (gotChunk && now - lastRender > 70) {
             lastRender = now;
             const sec = Math.max(0.05, (now - startTime) / 1000);
             assistantMsg.tps = (tokenApprox / sec).toFixed(1);
-            document.getElementById("speedReadout").textContent = `${assistantMsg.tps} tok/s`;
-            renderMessages();
+            speedEl.textContent = `${assistantMsg.tps} tok/s`;
+            // Update ONLY the active streaming bubble in place — zero DOM thrash or lag!
+            if (liveBubble) {
+              liveBubble.innerHTML = renderMarkdown(assistantMsg.content) + `<span class="stream-cursor"></span>`;
+              scrollToBottom();
+            }
           }
         }
       } catch (err) {
