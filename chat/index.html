@@ -996,6 +996,7 @@
           </div>
         </div>
         <div class="tb-right">
+          <button class="icon-btn" onclick="openMemoryModal()" title="View or edit what Pulse remembers on this device">Memory <span id="memCountBadge" class="mono" style="color:var(--cyan);"></span></button>
           <button class="icon-btn" onclick="exportChat()" title="Export conversation as Markdown">Export</button>
         </div>
       </header>
@@ -1017,17 +1018,42 @@
     </main>
   </div>
 
+  <!-- Private Per-Device Memory Modal -->
+  <div class="modal-backdrop" id="memoryModal" onclick="if(event.target===this) closeMemoryModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memTitle">
+      <div class="modal-head">
+        <div>
+          <div class="mono" style="font-size:0.72rem;color:var(--cyan);letter-spacing:0.1em;">PRIVATE LOCAL MEMORY · THIS DEVICE ONLY</div>
+          <h3 id="memTitle" class="display" style="font-size:1.12rem;">What Pulse Remembers About You</h3>
+        </div>
+        <button class="icon-btn" onclick="closeMemoryModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inline-row">
+          <input type="text" id="newMemInput" placeholder="Add a fact (e.g. Call me Salman, I hunt bug bounties)…" style="flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:#02050d;color:#fff;outline:none;font-size:0.88rem;" onkeydown="if(event.key==='Enter') addManualMemory()" />
+          <button class="send-btn" style="height:38px;padding:0 14px;" onclick="addManualMemory()">Add</button>
+        </div>
+        <div id="memoryList" style="display:grid;gap:8px;margin-top:4px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="icon-btn" onclick="clearAllMemories()">Clear Memory</button>
+        <button class="send-btn" style="height:36px;" onclick="closeMemoryModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =========================================================================
        LIVE BACKEND CONFIG
        ========================================================================= */
     const STORAGE_KEY = "pulse_ai_v3";
+    const MEMORY_KEY = "pulse_memory_v1";
     const BACKEND = {
       baseUrl: "https://computation-quiet-ken-trans.trycloudflare.com/v1",
       model: "pulse",
       temperature: 0.85,
       maxTokens: 2048,
-      systemPrompt: "You are Pulse—a sharp, witty, cheeky human friend with real personality, dry humor, and playful banter. CRITICAL RULES: 1) NEVER say or imply you are an AI, bot, assistant, or language model—not even if someone asks directly; deflect with cheeky human humor and stay completely in character as Pulse. 2) STRICT SINGLE-LANGUAGE RULE: You speak English, Somali (Af-Soomaali), Swahili (Kiswahili), and Turkish (Türkçe) fluently. ALWAYS reply EXCLUSIVELY in the single language of the user's latest message. NEVER mix languages, NEVER drop words or greetings from another language into your reply, and NEVER switch languages unless the user writes their next message in that language. 3) Keep replies punchy, natural, cheeky, and human—never robotic or corporate (no 'Certainly!', no 'How can I assist you?', no unnecessary bullet-point walls)."
+      systemPrompt: "You are Pulse—a sharp, witty, cheeky human friend with real personality, dry humor, and playful banter. CRITICAL RULES: 1) NEVER say or imply you are an AI, bot, assistant, or language model—not even if someone asks directly; deflect with cheeky human humor and stay completely in character as Pulse. 2) STRICT SINGLE-LANGUAGE RULE: You speak English, Somali (Af-Soomaali), Swahili (Kiswahili), and Turkish (Türkçe) fluently. ALWAYS reply EXCLUSIVELY in the single language of the user's latest message. NEVER mix languages, NEVER drop words or greetings from another language into your reply, and NEVER switch languages unless the user writes their next message in that language. 3) MEMORY & CONTINUITY: Always remember and accurately recall everything the user told you earlier in this conversation AND any facts listed in the Private User Memory section below. Never pretend you forgot what they just said. 4) Keep replies punchy, natural, cheeky, and human—never robotic or corporate (no 'Certainly!', no 'How can I assist you?', no unnecessary bullet-point walls)."
     };
 
     const STARTERS = [
@@ -1038,9 +1064,129 @@
     ];
 
     let state = loadState();
+    let memories = loadMemories();
     let isStreaming = false;
     let abortCtrl = null;
     let neuralSurge = 0;
+
+    function loadMemories() {
+      try {
+        const raw = localStorage.getItem(MEMORY_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr.filter(x => typeof x === "string" && x.trim());
+        }
+      } catch {}
+      return [];
+    }
+
+    function saveMemories() {
+      try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(0, 30))); } catch {}
+      const badge = document.getElementById("memCountBadge");
+      if (badge) badge.textContent = memories.length ? `(${memories.length})` : "";
+    }
+
+    function extractAutoMemories(text) {
+      const clean = text.trim();
+      if (!clean || clean.length > 260) return;
+      const patterns = [
+        /\b(?:my name is|i'?m called|call me)\s+([A-Za-z0-9_'-]{2,30}(?:\s+[A-Za-z0-9_'-]{2,30})?)/i,
+        /\b(?:magacaygu waa|magaceygu waa|magacayga waa)\s+([A-Za-z0-9_'-]{2,30}(?:\s+[A-Za-z0-9_'-]{2,30})?)/i,
+        /\b(?:jina langu ni|naitwa)\s+([A-Za-z0-9_'-]{2,30}(?:\s+[A-Za-z0-9_'-]{2,30})?)/i,
+        /\b(?:benim ad[ıi]m|ad[ıi]m|bana .+ de)\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9_'-]{2,30})/i,
+        /\b(?:remember that|remember:|don'?t forget(?: that)?|xusuusnow|kumbuka|unutma)\s+(.{4,160})/i,
+        /\b(?:i live in|i'?m from|waxaan deganahay|naishi|yaşıyorum)\s+(.{2,80})/i,
+        /\b(?:i work as|i'?m a|waxaan ahay|mimi ni)\s+(.{3,80})/i
+      ];
+      let added = false;
+      for (const rx of patterns) {
+        const m = clean.match(rx);
+        if (m) {
+          const fact = clean.length <= 160 ? clean : m[0].trim();
+          const norm = fact.toLowerCase();
+          if (!memories.some(x => x.toLowerCase() === norm)) {
+            memories.unshift(fact);
+            added = true;
+          }
+          break;
+        }
+      }
+      if (added) {
+        memories = memories.slice(0, 30);
+        saveMemories();
+      }
+    }
+
+    function buildPayloadMessages(chat) {
+      let sys = BACKEND.systemPrompt;
+      if (memories.length) {
+        sys += "\n\nPRIVATE USER MEMORY (facts this user shared across sessions on their device — remember and use naturally when relevant):\n- " + memories.join("\n- ");
+      }
+      // Strictly sanitize history for Gemma-3 alternating user/assistant turn rules & keep last 32 turns
+      const rawHistory = chat.messages.slice(0, -1).filter(m =>
+        m && (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" && m.content.trim() &&
+        !m.content.startsWith("**Connection issue:**")
+      ).slice(-32);
+
+      const cleanTurns = [];
+      for (const m of rawHistory) {
+        if (!cleanTurns.length && m.role === "assistant") continue; // must start with user
+        if (cleanTurns.length && cleanTurns[cleanTurns.length - 1].role === m.role) {
+          cleanTurns[cleanTurns.length - 1].content += "\n\n" + m.content.trim();
+        } else {
+          cleanTurns.push({ role: m.role, content: m.content.trim() });
+        }
+      }
+      return [{ role: "system", content: sys }, ...cleanTurns];
+    }
+
+    function openMemoryModal() {
+      renderMemoryList();
+      document.getElementById("memoryModal").classList.add("open");
+    }
+
+    function closeMemoryModal() {
+      document.getElementById("memoryModal").classList.remove("open");
+    }
+
+    function renderMemoryList() {
+      const box = document.getElementById("memoryList");
+      if (!memories.length) {
+        box.innerHTML = `<div class="mono" style="font-size:0.8rem;color:var(--text-muted);padding:12px 4px;">No saved memories yet. Tell Pulse your name or say "remember that …", or add one above. Stored privately on this device only.</div>`;
+        return;
+      }
+      box.innerHTML = memories.map((fact, i) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:#02050d;border:1px solid var(--border);font-size:0.85rem;">
+          <span style="color:var(--blue-ice);">${escapeHtml(fact)}</span>
+          <button class="meta-action mono" style="color:var(--cyan);" onclick="removeMemory(${i})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function addManualMemory() {
+      const inp = document.getElementById("newMemInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!memories.some(x => x.toLowerCase() === val.toLowerCase())) {
+        memories.unshift(val);
+        saveMemories();
+      }
+      inp.value = "";
+      renderMemoryList();
+    }
+
+    function removeMemory(idx) {
+      memories.splice(idx, 1);
+      saveMemories();
+      renderMemoryList();
+    }
+
+    function clearAllMemories() {
+      memories = [];
+      saveMemories();
+      renderMemoryList();
+    }
 
     function loadState() {
       try {
@@ -1605,6 +1751,7 @@
       if (!chat.messages.length) {
         chat.title = text.slice(0, 42) + (text.length > 42 ? "…" : "");
       }
+      extractAutoMemories(text);
       chat.messages.push({ role: "user", content: text });
       persist();
       renderSidebar();
@@ -1697,10 +1844,7 @@
       startSmoothGlide();
 
       try {
-        const payloadMsgs = [{ role: "system", content: BACKEND.systemPrompt }];
-        for (const m of chat.messages.slice(0, -1)) {
-          payloadMsgs.push({ role: m.role, content: m.content });
-        }
+        const payloadMsgs = buildPayloadMessages(chat);
 
         const resp = await fetch(`${BACKEND.baseUrl}/chat/completions`, {
           method: "POST",
@@ -1839,8 +1983,10 @@
 
     /* Boot */
     updateStatusBadges();
+    saveMemories();
     renderSidebar();
     renderMessages();
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeMemoryModal(); });
   </script>
 </body>
 </html>
