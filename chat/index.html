@@ -954,9 +954,9 @@
         <div class="endpoint-chip mono">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="status-dot" id="connDot"></span>
-            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Demo Mode</span>
+            <span id="connLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Hermes-3-8B · Online</span>
           </div>
-          <button class="meta-action mono" style="color:var(--cyan);" onclick="openSettings()">API</button>
+          <span style="color:var(--cyan);font-size:0.7rem;">LIVE</span>
         </div>
       </div>
     </aside>
@@ -966,15 +966,14 @@
       <header class="topbar">
         <div class="tb-left">
           <button class="icon-btn" id="openSbBtn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
-          <div class="model-pill mono" onclick="openSettings()" style="cursor:pointer;" title="Click to configure model & API">
+          <div class="model-pill mono">
             <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span id="activeModelLabel">pulse-neural-demo</span>
+            <span id="activeModelLabel">Pulse AI · Hermes-3-8B</span>
           </div>
         </div>
         <div class="tb-right">
           <span class="mono" id="speedReadout" style="font-size:0.75rem;color:var(--blue-bright);"></span>
           <button class="icon-btn" onclick="exportChat()" title="Export conversation as Markdown">Export</button>
-          <button class="icon-btn" onclick="openSettings()">⚙ API Setup</button>
         </div>
       </header>
 
@@ -984,98 +983,52 @@
 
       <div class="composer-wrap">
         <div class="composer-box">
-          <textarea id="promptInput" rows="1" placeholder="Message Pulse AI… (Enter to send, Shift+Enter for new line)"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Talk to Pulse AI… (Enter to send, Shift+Enter for new line)"></textarea>
           <button class="send-btn" id="sendBtn" onclick="handleSendOrStop()">Send →</button>
         </div>
         <div class="composer-hint mono">
-          <span id="modeHint">No API key configured — running interactive animated Demo Mode (click ⚙ API Setup to connect any OpenAI-compatible endpoint).</span>
+          <span id="modeHint">Live neural chat · Hermes-3-Llama-3.1-8B · 16K context</span>
           <span>PULSE AI · 60–120 FPS Neural Engine</span>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- API Settings Modal -->
-  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="modal-head">
-        <div>
-          <div class="mono" style="font-size:0.72rem;color:var(--cyan);letter-spacing:0.1em;">OPENAI-COMPATIBLE ENDPOINT</div>
-          <h3 id="settingsTitle" class="display" style="font-size:1.15rem;">Model &amp; API Settings</h3>
-        </div>
-        <button class="icon-btn" onclick="closeSettings()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="field">
-          <label class="mono">Base URL (e.g. https://api.openai.com/v1 or local llama-server)</label>
-          <input type="text" id="cfgBaseUrl" class="mono" placeholder="https://api.openai.com/v1" />
-        </div>
-        <div class="field">
-          <label class="mono">API Key (stored only in your browser localStorage)</label>
-          <input type="password" id="cfgApiKey" class="mono" placeholder="sk-..." />
-        </div>
-        <div class="field">
-          <label class="mono">Model ID</label>
-          <div class="inline-row">
-            <input type="text" id="cfgModel" class="mono" placeholder="gpt-4o-mini / qwen3.8-27b-heretic-iq3_xxs" />
-            <button class="icon-btn mono" onclick="fetchAvailableModels()" id="fetchModelsBtn">Fetch</button>
-          </div>
-          <div id="fetchedModelsRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="mono">Temperature (<span id="tempVal">0.7</span>)</label>
-            <input type="range" id="cfgTemp" min="0" max="1.5" step="0.1" value="0.7" oninput="document.getElementById('tempVal').textContent=this.value" />
-          </div>
-          <div class="field">
-            <label class="mono">Max Tokens</label>
-            <input type="number" id="cfgMaxTokens" class="mono" value="2048" min="64" max="32768" />
-          </div>
-        </div>
-        <div class="field">
-          <label class="mono">System Prompt</label>
-          <textarea id="cfgSystem" rows="3" placeholder="You are Pulse AI, a sharp, direct technical assistant."></textarea>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="icon-btn" onclick="resetToDemo()">Use Demo Mode</button>
-        <button class="send-btn" onclick="saveSettings()">Save &amp; Connect</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     /* =========================================================================
-       STATE & PERSISTENCE
+       PERMANENTLY WIRED BACKEND (HERMES-3-LLAMA-3.1-8B)
        ========================================================================= */
-    const STORAGE_KEY = "pulse_ai_state_v1";
+    const STORAGE_KEY = "pulse_ai_hermes_v2";
+    const BACKEND = {
+      baseUrl: "https://computation-quiet-ken-trans.trycloudflare.com/v1",
+      model: "hermes-3-8b",
+      temperature: 0.8,
+      maxTokens: 2048,
+      systemPrompt: "You talk like a real, chill, sharp human friend—natural, warm, direct, and conversational. Use everyday phrasing, keep replies the right length for the question, match the user's vibe, and never sound like a corporate chatbot (no 'Certainly!', no 'As an AI', and no unnecessary bullet-point walls unless the user asks for a list)."
+    };
+
     const STARTERS = [
-      { tag: "AppSec Audit", title: "Review an OAuth2 callback flow", sub: "Spot CSRF, state fixation, and open-redirect token leaks", prompt: "Walk me through a checklist for auditing an OAuth2 authorization code callback flow for account takeover bugs." },
-      { tag: "Code Craft", title: "Write a fast Python async scanner", sub: "Clean concurrency with aiohttp and rate limiting", prompt: "Write a clean, concise Python asyncio script with a semaphore that checks HTTP status codes for a list of URLs." },
-      { tag: "API Security", title: "Explain BOLA vs BFLA with examples", sub: "Clear request/response patterns and remediation", prompt: "Compare BOLA (IDOR) and BFLA in REST APIs with concrete HTTP examples and server-side fixes." },
-      { tag: "Architecture", title: "Design a zero-trust token model", sub: "Short-lived JWTs, refresh rotation, and revocation", prompt: "Design a secure JWT + rotating refresh token session architecture for a multi-tenant SaaS application." }
+      { tag: "Just Chat", title: "Yo, how's your day going?", sub: "Casual, natural human conversation", prompt: "yo whats up, rough week grinding nonstop, barely slept" },
+      { tag: "AppSec Talk", title: "Brainstorm a sneaky auth bypass", sub: "OAuth2, JWT, and session logic flaws", prompt: "give me 3 realistic OAuth2 auth bypass angles worth checking on a modern SaaS app, keep it real and concise" },
+      { tag: "Quick Script", title: "Write a clean Python async checker", sub: "Fast HTTP status prober with aiohttp", prompt: "write a short clean Python asyncio script that checks status codes for a list of URLs with concurrency limit 10" },
+      { tag: "Real Talk", title: "Give me an honest hot take", sub: "No robotic corporate disclaimers", prompt: "give me an honest, unfiltered take on whether bug bounty hunting is still worth grinding full-time" }
     ];
 
     let state = loadState();
     let isStreaming = false;
     let abortCtrl = null;
-    let neuralSurge = 0; // 0 = calm orbit, 1 = active AI thinking surge
+    let neuralSurge = 0;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.chats) && parsed.chats.length) return parsed;
+        }
       } catch {}
       const id = "c-" + Date.now();
       return {
-        config: {
-          baseUrl: "",
-          apiKey: "",
-          model: "",
-          temperature: 0.7,
-          maxTokens: 2048,
-          systemPrompt: "You talk like a real, chill, sharp human friend—natural, warm, direct, and conversational. Use everyday phrasing, keep replies the right length for the question, match the user's vibe, and never sound like a corporate chatbot (no 'Certainly!', no 'As an AI', and no unnecessary bullet-point walls unless the user asks for a list)."
-        },
         activeId: id,
         chats: [{ id, title: "New Session", messages: [] }]
       };
@@ -1395,24 +1348,10 @@
        RENDERING UI
        ========================================================================= */
     function updateStatusBadges() {
-      const hasApi = Boolean(state.config.baseUrl.trim() && state.config.model.trim());
-      const dot = document.getElementById("connDot");
-      const label = document.getElementById("connLabel");
-      const modelLbl = document.getElementById("activeModelLabel");
-      const hint = document.getElementById("modeHint");
-
-      if (hasApi) {
-        dot.classList.remove("demo");
-        try { label.textContent = new URL(state.config.baseUrl).host; }
-        catch { label.textContent = "Custom API"; }
-        modelLbl.textContent = state.config.model;
-        hint.textContent = `Connected to ${state.config.baseUrl} · Streaming SSE active`;
-      } else {
-        dot.classList.add("demo");
-        label.textContent = "Demo Mode";
-        modelLbl.textContent = "pulse-neural-demo";
-        hint.textContent = "Interactive Demo Mode active — click ⚙ API Setup to connect any OpenAI-compatible model.";
-      }
+      document.getElementById("connDot").classList.remove("demo");
+      document.getElementById("connLabel").textContent = "Hermes-3-8B · Live";
+      document.getElementById("activeModelLabel").textContent = "Pulse AI · Hermes-3-8B";
+      document.getElementById("modeHint").textContent = "Direct live stream · Hermes-3-Llama-3.1-8B · Human-style chat";
     }
 
     function renderSidebar() {
@@ -1438,8 +1377,8 @@
               <div class="orb-ring r3"></div>
               <div class="orb-core"></div>
             </div>
-            <h1>Welcome to <span class="accent-grad">Pulse AI</span></h1>
-            <p>High-FPS black &amp; electric-blue chat interface for OpenAI-compatible LLMs—built with live token streaming, collapsible reasoning traces, and syntax-ready code blocks.</p>
+            <h1>Talk to <span class="accent-grad">Pulse AI</span></h1>
+            <p>Powered directly by <strong>Hermes-3-Llama-3.1-8B</strong>—natural, human-like conversation with live streaming, zero setup, and a 60–120 FPS neural engine.</p>
             <div class="starter-grid">
               ${STARTERS.map((s, idx) => `
                 <button class="starter-card" onclick="useStarter(${idx})">
@@ -1545,11 +1484,10 @@
     }
 
     async function streamAssistantReply(chat) {
-      const hasApi = Boolean(state.config.baseUrl.trim() && state.config.model.trim());
       const assistantMsg = {
         role: "assistant",
         content: "",
-        model: hasApi ? state.config.model : "pulse-neural-demo"
+        model: BACKEND.model
       };
       chat.messages.push(assistantMsg);
       setStreamingUI(true);
@@ -1560,131 +1498,74 @@
       let tokenApprox = 0;
 
       try {
-        if (!hasApi) {
-          await runAnimatedDemoStream(chat, assistantMsg, abortCtrl.signal, () => {
-            tokenApprox++;
-            const sec = Math.max(0.05, (performance.now() - startTime) / 1000);
+        const payloadMsgs = [{ role: "system", content: BACKEND.systemPrompt }];
+        for (const m of chat.messages.slice(0, -1)) {
+          payloadMsgs.push({ role: m.role, content: m.content });
+        }
+
+        const resp = await fetch(`${BACKEND.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortCtrl.signal,
+          body: JSON.stringify({
+            model: BACKEND.model,
+            messages: payloadMsgs,
+            temperature: BACKEND.temperature,
+            max_tokens: BACKEND.maxTokens,
+            stream: true
+          })
+        });
+
+        if (!resp.ok) {
+          const errTxt = await resp.text();
+          throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 260)}`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        let lastRender = 0;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const dataStr = trimmed.slice(5).trim();
+            if (dataStr === "[DONE]") continue;
+            try {
+              const json = JSON.parse(dataStr);
+              const delta = json.choices?.[0]?.delta || {};
+              const chunk = (delta.reasoning_content ? delta.reasoning_content : "") + (delta.content || "");
+              if (chunk) {
+                assistantMsg.content += chunk;
+                tokenApprox++;
+              }
+            } catch {}
+          }
+
+          const now = performance.now();
+          if (now - lastRender > 40) {
+            lastRender = now;
+            const sec = Math.max(0.05, (now - startTime) / 1000);
             assistantMsg.tps = (tokenApprox / sec).toFixed(1);
             document.getElementById("speedReadout").textContent = `${assistantMsg.tps} tok/s`;
             renderMessages();
-          });
-        } else {
-          const base = state.config.baseUrl.replace(/\/+$/, "");
-          const payloadMsgs = [];
-          if (state.config.systemPrompt.trim()) {
-            payloadMsgs.push({ role: "system", content: state.config.systemPrompt.trim() });
-          }
-          for (const m of chat.messages.slice(0, -1)) {
-            payloadMsgs.push({ role: m.role, content: m.content });
-          }
-
-          const headers = { "Content-Type": "application/json" };
-          if (state.config.apiKey.trim()) {
-            headers["Authorization"] = "Bearer " + state.config.apiKey.trim();
-          }
-
-          const resp = await fetch(`${base}/chat/completions`, {
-            method: "POST",
-            headers,
-            signal: abortCtrl.signal,
-            body: JSON.stringify({
-              model: state.config.model.trim(),
-              messages: payloadMsgs,
-              temperature: Number(state.config.temperature) || 0.7,
-              max_tokens: Number(state.config.maxTokens) || 2048,
-              stream: true
-            })
-          });
-
-          if (!resp.ok) {
-            const errTxt = await resp.text();
-            throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 260)}`);
-          }
-
-          const reader = resp.body.getReader();
-          const decoder = new TextDecoder();
-          let buf = "";
-          let lastRender = 0;
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += decoder.decode(value, { stream: true });
-            const lines = buf.split("\n");
-            buf = lines.pop() || "";
-
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const dataStr = trimmed.slice(5).trim();
-              if (dataStr === "[DONE]") continue;
-              try {
-                const json = JSON.parse(dataStr);
-                const delta = json.choices?.[0]?.delta || {};
-                const chunk = (delta.reasoning_content ? delta.reasoning_content : "") + (delta.content || "");
-                if (chunk) {
-                  assistantMsg.content += chunk;
-                  tokenApprox++;
-                }
-              } catch {}
-            }
-
-            const now = performance.now();
-            if (now - lastRender > 40) {
-              lastRender = now;
-              const sec = Math.max(0.05, (now - startTime) / 1000);
-              assistantMsg.tps = (tokenApprox / sec).toFixed(1);
-              document.getElementById("speedReadout").textContent = `${assistantMsg.tps} tok/s`;
-              renderMessages();
-            }
           }
         }
       } catch (err) {
         if (err.name !== "AbortError") {
-          assistantMsg.content += `\n\n**Connection Error:** \`${err.message}\`\n\nOpen **⚙ API Setup** to verify your Base URL, API key, CORS support, and Model ID.`;
+          assistantMsg.content += `\n\n**Backend Offline:** \`${err.message}\`\n\nThe Hermes-3-8B server may be restarting or its tunnel expired—try again in a moment.`;
         }
       } finally {
         setStreamingUI(false);
         persist();
         renderMessages();
-      }
-    }
-
-    async function runAnimatedDemoStream(chat, msg, signal, onTick) {
-      const userPrompt = chat.messages[chat.messages.length - 2]?.content || "";
-      const sample = `<think>Analyzing prompt: "${userPrompt.slice(0, 60)}"\nChecking Pulse AI demo mode — formulating structured technical response with code example.</think>### Pulse AI — Ready for Live Inference
-
-You asked: **${userPrompt.slice(0, 120)}**
-
-I'm currently running in **Interactive Demo Mode** so you can test the neural constellation surge, streaming tokens, collapsible reasoning trace above, and code copy blocks right away.
-
-To connect your own live model (OpenAI, OpenRouter, Groq, Ollama, or your own \`llama-server\` tunnel), click **⚙ API Setup** in the top-right corner and enter:
-
-- **Base URL:** e.g. \`https://api.openai.com/v1\` or \`https://your-tunnel.trycloudflare.com/v1\`
-- **API Key:** your bearer token (kept locally in your browser only)
-- **Model ID:** click **Fetch** to auto-detect models from \`/v1/models\`
-
-\`\`\`python
-import asyncio, aiohttp
-
-async def probe(urls: list[str], limit: int = 10):
-    sem = asyncio.Semaphore(limit)
-    async with aiohttp.ClientSession() as session:
-        async def check(url: str):
-            async with sem:
-                async with session.get(url, timeout=8) as r:
-                    return url, r.status
-        return await asyncio.gather(*(check(u) for u in urls))
-\`\`\`
-
-Once connected, every prompt streams live over **Server-Sent Events (SSE)** with real \`tok/s\` telemetry.`;
-
-      const chunks = sample.match(/.{1,6}/gs) || [];
-      for (const ch of chunks) {
-        if (signal.aborted) break;
-        msg.content += ch;
-        onTick();
-        await new Promise(r => setTimeout(r, 18));
       }
     }
 
@@ -1745,65 +1626,6 @@ Once connected, every prompt streams live over **Server-Sent Events (SSE)** with
       document.getElementById("sidebar").classList.toggle("collapsed");
     }
 
-    function openSettings() {
-      document.getElementById("cfgBaseUrl").value = state.config.baseUrl || "";
-      document.getElementById("cfgApiKey").value = state.config.apiKey || "";
-      document.getElementById("cfgModel").value = state.config.model || "";
-      document.getElementById("cfgTemp").value = state.config.temperature ?? 0.7;
-      document.getElementById("tempVal").textContent = state.config.temperature ?? 0.7;
-      document.getElementById("cfgMaxTokens").value = state.config.maxTokens || 2048;
-      document.getElementById("cfgSystem").value = state.config.systemPrompt || "";
-      document.getElementById("fetchedModelsRow").innerHTML = "";
-      document.getElementById("settingsModal").classList.add("open");
-    }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("open");
-    }
-
-    function saveSettings() {
-      state.config.baseUrl = document.getElementById("cfgBaseUrl").value.trim();
-      state.config.apiKey = document.getElementById("cfgApiKey").value.trim();
-      state.config.model = document.getElementById("cfgModel").value.trim();
-      state.config.temperature = Number(document.getElementById("cfgTemp").value);
-      state.config.maxTokens = Number(document.getElementById("cfgMaxTokens").value) || 2048;
-      state.config.systemPrompt = document.getElementById("cfgSystem").value;
-      persist();
-      updateStatusBadges();
-      closeSettings();
-    }
-
-    function resetToDemo() {
-      state.config.baseUrl = "";
-      state.config.apiKey = "";
-      state.config.model = "";
-      persist();
-      updateStatusBadges();
-      closeSettings();
-    }
-
-    async function fetchAvailableModels() {
-      const base = document.getElementById("cfgBaseUrl").value.trim().replace(/\/+$/, "");
-      const key = document.getElementById("cfgApiKey").value.trim();
-      const row = document.getElementById("fetchedModelsRow");
-      const btn = document.getElementById("fetchModelsBtn");
-      if (!base) { row.innerHTML = `<span class="mono" style="font-size:0.75rem;color:var(--text-muted);">Enter a Base URL first.</span>`; return; }
-
-      btn.textContent = "…";
-      try {
-        const headers = key ? { Authorization: "Bearer " + key } : {};
-        const r = await fetch(`${base}/models`, { headers });
-        const j = await r.json();
-        const list = (j.data || []).slice(0, 12);
-        if (!list.length) throw new Error("No models returned");
-        row.innerHTML = list.map(m => `<button class="code-copy mono" onclick="document.getElementById('cfgModel').value='${escapeHtml(m.id)}'">${escapeHtml(m.id)}</button>`).join("");
-      } catch (e) {
-        row.innerHTML = `<span class="mono" style="font-size:0.75rem;color:var(--cyan);">Could not fetch: ${escapeHtml(e.message)}</span>`;
-      } finally {
-        btn.textContent = "Fetch";
-      }
-    }
-
     function autoResize(el) {
       el.style.height = "auto";
       el.style.height = Math.min(180, el.scrollHeight) + "px";
@@ -1817,8 +1639,6 @@ Once connected, every prompt streams live over **Server-Sent Events (SSE)** with
         handleSendOrStop();
       }
     });
-
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeSettings(); });
 
     /* Boot */
     updateStatusBadges();
