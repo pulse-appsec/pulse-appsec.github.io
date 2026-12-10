@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="qualia-dashboard" content="1" />
+  <title>ASTRALIS — Deep Space &amp; Galaxy Website</title>
+  <style>
+    :root {
+      --bg-deep: #03040b;
+      --bg-surface: rgba(10, 15, 34, 0.72);
+      --bg-surface-strong: rgba(11, 17, 38, 0.9);
+      --border-subtle: rgba(145, 180, 255, 0.16);
+      --border-bright: rgba(120, 210, 255, 0.44);
+      --text-primary: #f0f5ff;
+      --text-secondary: #a2b5dc;
+      --text-muted: #6f83ae;
+      --cyan: #5ce1ff;
+      --violet: #a78bfa;
+      --gold: #ffd166;
+      --rose: #ff6b9d;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --max-w: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    body.fullscreen-3d {
+      overflow: hidden;
+    }
+
+    /* Fixed live deep-space backdrop canvas */
+    #space-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 35%, #0b112c 0%, #040613 55%, #020308 100%);
+    }
+
+    body.fullscreen-3d #space-bg {
+      pointer-events: auto;
+      cursor: grab;
+      z-index: 40;
+    }
+
+    body.fullscreen-3d #space-bg:active {
+      cursor: grabbing;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 20%, transparent 25%, rgba(2, 3, 10, 0.55) 85%),
+        linear-gradient(to bottom, rgba(3, 4, 11, 0.25) 0%, rgba(3, 4, 11, 0.45) 55%, rgba(3, 4, 11, 0.82) 100%);
+    }
+
+    body.fullscreen-3d .bg-vignette {
+      opacity: 0.35;
+      z-index: 41;
+    }
+
+    /* Glass utility */
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Sticky Website Navigation */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(4, 7, 18, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(145, 180, 255, 0.14);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ce8ff 32%, #7d5cff 68%, #150c36 100%);
+      box-shadow: 0 0 16px rgba(92, 225, 255, 0.55), 0 0 32px rgba(167, 139, 250, 0.3);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-orb::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(92, 225, 255, 0.5);
+      transform: rotate(-22deg) scaleY(0.42);
+    }
+
+    .brand-name {
+      font-weight: 750;
+      font-size: 15px;
+      letter-spacing: 0.22em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 24, 52, 0.72);
+      color: #eef4ff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-bright);
+      background: rgba(25, 38, 78, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #050816;
+      box-shadow: 0 8px 28px rgba(92, 225, 255, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5ce1ff 0%, #93a0ff 55%, #d29eff 100%);
+      box-shadow: 0 10px 34px rgba(92, 225, 255, 0.42);
+      color: #030510;
+    }
+
+    .btn-warp.active {
+      border-color: rgba(255, 209, 102, 0.85);
+      background: linear-gradient(135deg, rgba(92, 225, 255, 0.28), rgba(255, 107, 157, 0.34));
+      box-shadow: 0 0 26px rgba(92, 225, 255, 0.45);
+      color: #ffffff;
+    }
+
+    /* Main Content Wrapper */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 0 48px;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 720px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(10, 18, 42, 0.72);
+      border: 1px solid rgba(92, 225, 255, 0.3);
+      margin-bottom: 24px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.78); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 22px;
+      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 45%, #93c5fd 72%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 32px;
+      line-height: 1.65;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 52px;
+    }
+
+    .hero-cta .btn {
+      padding: 13px 24px;
+      font-size: 14px;
+    }
+
+    /* Hero Stats Strip */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 880px;
+    }
+
+    .metric-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Section chrome */
+    section.page-section {
+      padding: 96px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    /* Interactive 3D Observatory Stage */
+    .observatory-shell {
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .obs-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: rgba(7, 11, 26, 0.86);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      color: #ffffff;
+      background: rgba(145, 180, 255, 0.12);
+    }
+
+    .pill-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(92, 225, 255, 0.24), rgba(167, 139, 250, 0.28));
+      border-color: rgba(135, 210, 255, 0.45);
+      box-shadow: 0 0 18px rgba(92, 225, 255, 0.2);
+    }
+
+    .obs-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .obs-viewport {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: radial-gradient(ellipse at 50% 45%, #0a102a 0%, #030510 70%, #010207 100%);
+      overflow: hidden;
+    }
+
+    #obs-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #obs-canvas:active {
+      cursor: grabbing;
+    }
+
+    #obs-markers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .poi-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.2s ease;
+    }
+
+    .poi-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(92, 225, 255, 0.9);
+      background: rgba(92, 225, 255, 0.16);
+      box-shadow: 0 0 12px rgba(92, 225, 255, 0.6);
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .poi-dot::after {
+      content: "";
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .poi-marker:hover .poi-dot,
+    .poi-marker.selected .poi-dot {
+      transform: scale(1.26);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.85);
+    }
+
+    .poi-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #eef5ff;
+      background: rgba(6, 10, 24, 0.8);
+      border: 1px solid rgba(145, 180, 255, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .poi-marker.selected .poi-tag {
+      border-color: rgba(255, 209, 102, 0.72);
+      color: #fff6db;
+    }
+
+    .obs-overlay-card {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      width: 340px;
+      max-width: calc(100% - 36px);
+      padding: 15px 17px;
+      border-radius: 16px;
+      pointer-events: auto;
+    }
+
+    .obs-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .obs-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .obs-nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(145, 180, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+    }
+
+    .obs-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .obs-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin-bottom: 11px;
+    }
+
+    .obs-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid rgba(145, 180, 255, 0.14);
+      padding-top: 9px;
+    }
+
+    .obs-stat-l {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .obs-stat-v {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .obs-telemetry {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 12px;
+    }
+
+    .obs-telemetry strong {
+      color: #ffffff;
+    }
+
+    .obs-hint {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      background: rgba(5, 9, 22, 0.68);
+      border: 1px solid rgba(145, 180, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Fullscreen Explorer Floating Bar */
+    .fs-bar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    body.fullscreen-3d .fs-bar {
+      display: flex;
+    }
+
+    body.fullscreen-3d .site-nav,
+    body.fullscreen-3d main {
+      display: none;
+    }
+
+    /* Cosmic Atlas Cards */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .atlas-card {
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.24s ease, border-color 0.24s ease;
+    }
+
+    .atlas-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-bright);
+    }
+
+    .atlas-visual {
+      height: 150px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid rgba(145, 180, 255, 0.12);
+    }
+
+    /* Procedural CSS cosmic art thumbnails */
+    .art-spiral {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 224, 165, 0.9) 0%, rgba(120, 170, 255, 0.42) 22%, rgba(125, 76, 235, 0.22) 48%, #040714 78%);
+    }
+    .art-spiral::after {
+      content: "";
+      width: 190px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2px dashed rgba(132, 212, 255, 0.45);
+      transform: rotate(-18deg);
+      box-shadow: 0 0 38px rgba(92, 225, 255, 0.35), inset 0 0 32px rgba(255, 200, 130, 0.35);
+    }
+
+    .art-bh {
+      background: radial-gradient(circle at 50% 50%, #010104 0%, #010104 20%, rgba(255, 222, 150, 0.95) 23%, rgba(255, 118, 48, 0.55) 36%, rgba(88, 36, 165, 0.18) 60%, #03040c 82%);
+    }
+    .art-bh::after {
+      content: "";
+      width: 210px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 198, 120, 0.72);
+      box-shadow: 0 0 28px rgba(255, 140, 62, 0.75);
+      transform: rotate(-8deg);
+    }
+
+    .art-nebula {
+      background:
+        radial-gradient(circle at 32% 45%, rgba(255, 86, 148, 0.55) 0%, transparent 52%),
+        radial-gradient(circle at 68% 42%, rgba(56, 224, 245, 0.5) 0%, transparent 55%),
+        radial-gradient(circle at 50% 70%, rgba(152, 92, 255, 0.42) 0%, transparent 60%),
+        #050615;
+    }
+
+    .art-saturn {
+      background: radial-gradient(circle at 50% 50%, rgba(248, 220, 155, 0.24) 0%, #040714 72%);
+    }
+    .art-saturn::before {
+      content: "";
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff0c8, #deb875 58%, #3c2b16 100%);
+      box-shadow: 0 0 24px rgba(245, 212, 145, 0.4);
+    }
+    .art-saturn::after {
+      content: "";
+      position: absolute;
+      width: 142px;
+      height: 34px;
+      border-radius: 50%;
+      border: 5px solid rgba(242, 218, 168, 0.65);
+      transform: rotate(-16deg);
+    }
+
+    .art-exoplanet {
+      background: radial-gradient(circle at 70% 30%, rgba(92, 225, 255, 0.22), #040714 72%);
+    }
+    .art-exoplanet::before {
+      content: "";
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #99f6ff, #3b82f6 52%, #0f172a 95%);
+      box-shadow: -8px -6px 32px rgba(92, 225, 255, 0.45);
+    }
+
+    .art-pulsar {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(92, 225, 255, 0.55) 14%, rgba(79, 70, 229, 0.25) 42%, #040614 74%);
+    }
+    .art-pulsar::after {
+      content: "";
+      width: 240px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(140, 235, 255, 0.95), transparent);
+      transform: rotate(-28deg);
+      box-shadow: 0 0 18px rgba(92, 225, 255, 0.9);
+    }
+
+    .atlas-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #eef5ff;
+      background: rgba(5, 8, 20, 0.72);
+      border: 1px solid rgba(145, 180, 255, 0.26);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .atlas-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .atlas-body h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 7px;
+    }
+
+    .atlas-body p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .atlas-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 10px 0 14px;
+      border-top: 1px solid rgba(145, 180, 255, 0.12);
+    }
+
+    .atlas-meta strong {
+      color: #dce9ff;
+    }
+
+    /* Deep Space Missions Timeline */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mission-card {
+      padding: 22px;
+      border-radius: 20px;
+      position: relative;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+
+    .mission-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-3px);
+    }
+
+    .mission-year {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    .mission-card h3 {
+      font-size: 17px;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .mission-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .mission-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--cyan);
+      background: rgba(92, 225, 255, 0.1);
+      border: 1px solid rgba(92, 225, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* Starlight Lab: Customizer + Interstellar Travel Calculator */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+    }
+
+    .lab-panel {
+      padding: 26px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lab-panel h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .lab-panel .panel-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: -10px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .slider-head span:last-child {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(145, 180, 255, 0.22);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(92, 225, 255, 0.75);
+      cursor: pointer;
+    }
+
+    .calc-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="email"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(6, 10, 24, 0.85);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    select:focus, input[type="email"]:focus {
+      border-color: var(--cyan);
+    }
+
+    .calc-readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(5, 9, 24, 0.76);
+      border: 1px solid rgba(92, 225, 255, 0.22);
+    }
+
+    .calc-stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .calc-stat-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .calc-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(145, 180, 255, 0.14);
+      background: rgba(3, 5, 14, 0.88);
+      padding: 56px 0 40px;
+      margin-top: 40px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .footer-col h4 {
+      font-size: 13px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .footer-col p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 340px;
+    }
+
+    .shortcut-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(145, 180, 255, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      margin-right: 7px;
+    }
+
+    .dispatch-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(145, 180, 255, 0.1);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 80;
+      pointer-events: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: #fff8e6;
+      background: rgba(14, 21, 46, 0.92);
+      border: 1px solid rgba(92, 225, 255, 0.5);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+      .atlas-grid, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .lab-grid, .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .atlas-grid, .timeline-grid, .calc-controls, .calc-readout { grid-template-columns: 1fr; }
+      .obs-viewport { height: 460px; }
+      .obs-telemetry { display: none; }
+      .obs-hint { display: none; }
+      .dispatch-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Live deep-space backdrop + Fullscreen 3D Canvas -->
+  <canvas id="space-bg"></canvas>
+  <div class="bg-vignette"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Floating bar shown only in Fullscreen 3D mode -->
+  <div class="fs-bar glass" id="fs-bar">
+    <button class="pill-btn active" data-scene="galaxy">Spiral Galaxy</button>
+    <button class="pill-btn" data-scene="blackhole">Black Hole</button>
+    <button class="pill-btn" data-scene="nebula">Nebula</button>
+    <button class="pill-btn" data-scene="solar">Solar System</button>
+    <button class="btn btn-warp" id="fs-warp">⚡ Warp</button>
+    <button class="btn" id="fs-supernova">✦ Supernova</button>
+    <button class="btn btn-primary" id="btn-exit-fs">✕ Back to Website</button>
+  </div>
+
+  <!-- Sticky Website Navigation -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-name">ASTRALIS</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#observatory">3D Observatory</a></li>
+        <li><a href="#atlas">Cosmic Atlas</a></li>
+        <li><a href="#missions">Deep Space Missions</a></li>
+        <li><a href="#lab">Starlight Lab</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-warp" id="nav-warp" title="Engage Warp Drive (Space)">⚡ Warp</button>
+        <button class="btn btn-primary" id="nav-fullscreen">Launch 3D</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO SECTION -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            DEEP SPACE OBSERVATORY · LIVE 3D GALAXY ENGINE
+          </div>
+          <h1>Journey Beyond the Event Horizon.</h1>
+          <p class="hero-lead">
+            Explore a living, interactive cosmos right in your browser. Orbit rotating barred spiral galaxies, watch relativistic plasma curve around a supermassive black hole, drift through glowing stellar nurseries, and chart interstellar voyages across the universe.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#observatory">Explore the 3D Observatory ↓</a>
+            <button class="btn btn-warp" id="hero-warp">⚡ Engage Warp Drive</button>
+            <button class="btn" id="hero-audio">♫ Deep-Space Audio</button>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-card glass">
+            <div class="metric-val">100B+</div>
+            <div class="metric-label">Stars in the Milky Way</div>
+          </div>
+          <div class="metric-card glass">
+            <div class="metric-val">26,670 ly</div>
+            <div class="metric-label">Distance to Sagittarius A*</div>
+          </div>
+          <div class="metric-card glass">
+            <div class="metric-val">13.8 Gyr</div>
+            <div class="metric-label">Age of the Observable Universe</div>
+          </div>
+          <div class="metric-card glass">
+            <div class="metric-val">4 Realms</div>
+            <div class="metric-label">Interactive 3D Cosmic Scenes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE 3D OBSERVATORY SECTION -->
+    <section class="page-section" id="observatory">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Interactive Simulation</div>
+            <h2 class="section-title">The 3D Deep-Space Observatory</h2>
+            <p class="section-sub">
+              Drag anywhere in the viewport to orbit in 3D, click glowing markers to inspect astronomical landmarks, trigger supernovae, or expand into fullscreen cosmos mode.
+            </p>
+          </div>
+          <button class="btn btn-primary" id="btn-expand-3d">⛶ Fullscreen 3D Mode</button>
+        </div>
+
+        <div class="observatory-shell glass">
+          <div class="obs-toolbar">
+            <div class="scene-pills" role="tablist" aria-label="Cosmic scenes">
+              <button class="pill-btn active" data-scene="galaxy">Spiral Galaxy</button>
+              <button class="pill-btn" data-scene="blackhole">Black Hole</button>
+              <button class="pill-btn" data-scene="nebula">Nebula Nursery</button>
+              <button class="pill-btn" data-scene="solar">Solar System</button>
+            </div>
+            <div class="obs-tools">
+              <button class="btn" id="obs-supernova">✦ Supernova</button>
+              <button class="btn active" id="obs-orbit">◎ Auto-Orbit</button>
+              <button class="btn" id="obs-reset">↺ Reset View</button>
+            </div>
+          </div>
+
+          <div class="obs-viewport" id="obs-viewport">
+            <canvas id="obs-canvas"></canvas>
+            <div id="obs-markers"></div>
+            <div class="obs-hint">Drag to orbit · Double-click for supernova · Click markers</div>
+
+            <div class="obs-overlay-card glass" aria-live="polite">
+              <div class="obs-card-top">
+                <span class="obs-kicker" id="poi-category">GALACTIC CORE</span>
+                <div class="obs-nav">
+                  <button class="mini-btn" id="btn-prev-poi" title="Previous">‹</button>
+                  <button class="mini-btn" id="btn-next-poi" title="Next">›</button>
+                </div>
+              </div>
+              <div class="obs-title" id="poi-title">Sagittarius A* Core</div>
+              <p class="obs-desc" id="poi-desc">
+                A 4.3-million-solar-mass supermassive black hole anchoring the luminous star bar at the heart of our galaxy.
+              </p>
+              <div class="obs-stats">
+                <div><span class="obs-stat-l" id="sl1">Distance</span><span class="obs-stat-v" id="sv1">26,670 ly</span></div>
+                <div><span class="obs-stat-l" id="sl2">Mass</span><span class="obs-stat-v" id="sv2">4.3M M☉</span></div>
+                <div><span class="obs-stat-l" id="sl3">Class</span><span class="obs-stat-v" id="sv3">SMBH Core</span></div>
+              </div>
+            </div>
+
+            <div class="obs-telemetry glass">
+              <span>RA <strong id="tel-ra">17h 45m</strong></span>
+              <span>DEC <strong id="tel-dec">-29.0°</strong></span>
+              <span>DIST <strong id="tel-dist">52.4 kly</strong></span>
+              <span>VEL <strong id="tel-vel">0.08 c</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COSMIC ATLAS — DESTINATIONS SHOWCASE -->
+    <section class="page-section" id="atlas">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Cosmic Atlas</div>
+            <h2 class="section-title">Wonders of Deep Space</h2>
+            <p class="section-sub">
+              Browse iconic cosmic phenomena across our galaxy and beyond. Select any destination to lock the 3D Observatory onto that realm.
+            </p>
+          </div>
+          <div class="filter-row" id="atlas-filters">
+            <button class="pill-btn active" data-filter="all">All Realms</button>
+            <button class="pill-btn" data-filter="galaxy">Galaxies</button>
+            <button class="pill-btn" data-filter="blackhole">Black Holes</button>
+            <button class="pill-btn" data-filter="nebula">Nebulae</button>
+            <button class="pill-btn" data-filter="solar">Planets</button>
+          </div>
+        </div>
+
+        <div class="atlas-grid" id="atlas-grid">
+          <article class="atlas-card glass" data-cat="galaxy">
+            <div class="atlas-visual art-spiral">
+              <span class="atlas-badge">Barred Spiral</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Milky Way Galactic Core</h3>
+              <p>Four sweeping star-forming spiral arms twisting around a dense golden central bar spanning 105,700 light-years across.</p>
+              <div class="atlas-meta">
+                <span>Diameter <strong>105.7 kly</strong></span>
+                <span>Stars <strong>100–400B</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="galaxy" data-jump-poi="0">Fly Here in 3D →</button>
+            </div>
+          </article>
+
+          <article class="atlas-card glass" data-cat="blackhole">
+            <div class="atlas-visual art-bh">
+              <span class="atlas-badge">Singularity</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Cygnus X-1 Accretion Disk</h3>
+              <p>Superheated X-ray plasma spiraling at 42% of light speed around a rapidly spinning black hole with twin relativistic jets.</p>
+              <div class="atlas-meta">
+                <span>Distance <strong>7,200 ly</strong></span>
+                <span>Mass <strong>21.2 M☉</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="blackhole" data-jump-poi="1">Fly Here in 3D →</button>
+            </div>
+          </article>
+
+          <article class="atlas-card glass" data-cat="nebula">
+            <div class="atlas-visual art-nebula">
+              <span class="atlas-badge">Star Nursery</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Carina Molecular Pillars</h3>
+              <p>Towering columns of cosmic gas and dust lit by fierce ultraviolet radiation from Eta Carinae and newborn blue supergiants.</p>
+              <div class="atlas-meta">
+                <span>Distance <strong>7,500 ly</strong></span>
+                <span>Span <strong>300 ly</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="nebula" data-jump-poi="1">Fly Here in 3D →</button>
+            </div>
+          </article>
+
+          <article class="atlas-card glass" data-cat="solar">
+            <div class="atlas-visual art-saturn">
+              <span class="atlas-badge">Ringed Giant</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Saturn &amp; The Ice Rings</h3>
+              <p>A shimmering 282,000-km halo of water ice particles sculpted by gravitational resonances and 146 orbiting moons.</p>
+              <div class="atlas-meta">
+                <span>Orbit <strong>9.58 AU</strong></span>
+                <span>Year <strong>29.45 yr</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="solar" data-jump-poi="3">Fly Here in 3D →</button>
+            </div>
+          </article>
+
+          <article class="atlas-card glass" data-cat="nebula">
+            <div class="atlas-visual art-pulsar">
+              <span class="atlas-badge">Neutron Star</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Vela-Class Lighthouse Pulsar</h3>
+              <p>A city-sized supernova remnant spinning 11 times per second, sweeping blazing synchrotron beams across interstellar clouds.</p>
+              <div class="atlas-meta">
+                <span>Diameter <strong>20 km</strong></span>
+                <span>Spin <strong>11 Hz</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="nebula" data-jump-poi="2">Fly Here in 3D →</button>
+            </div>
+          </article>
+
+          <article class="atlas-card glass" data-cat="solar">
+            <div class="atlas-visual art-exoplanet">
+              <span class="atlas-badge">Ocean World</span>
+            </div>
+            <div class="atlas-body">
+              <h3>Pale Blue Dot — Earth &amp; Luna</h3>
+              <p>Our temperate ocean planet shielded by a dipolar magnetosphere, racing around Sol at 107,000 km/h inside the Orion Spur.</p>
+              <div class="atlas-meta">
+                <span>Orbit <strong>1.00 AU</strong></span>
+                <span>Velocity <strong>29.8 km/s</strong></span>
+              </div>
+              <button class="btn" data-jump-scene="solar" data-jump-poi="1">Fly Here in 3D →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DEEP SPACE MISSIONS TIMELINE -->
+    <section class="page-section" id="missions">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Exploration Log</div>
+            <h2 class="section-title">Milestones Across the Cosmos</h2>
+            <p class="section-sub">
+              From the first spacecraft to cross the heliopause to infrared telescopes peering back to the cosmic dawn.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-grid">
+          <div class="mission-card glass">
+            <div class="mission-year">1977 — PRESENT</div>
+            <h3>Voyager 1 Interstellar Probe</h3>
+            <p>The farthest human-made object in existence, now gliding more than 24 billion kilometers from Earth beyond the Sun's magnetic bubble.</p>
+            <span class="mission-tag">Interstellar Space · 164 AU</span>
+          </div>
+
+          <div class="mission-card glass">
+            <div class="mission-year">1995</div>
+            <h3>Hubble Deep Field</h3>
+            <p>Staring for 10 days into an empty patch of sky no wider than a grain of sand, Hubble unveiled 3,000 previously unseen distant galaxies.</p>
+            <span class="mission-tag">3,000+ Galaxies Revealed</span>
+          </div>
+
+          <div class="mission-card glass">
+            <div class="mission-year">2004 — 2017</div>
+            <h3>Cassini-Huygens at Saturn</h3>
+            <p>Orbited Saturn for 13 years, discovered subsurface ocean plumes erupting from Enceladus, and landed on the methane shores of Titan.</p>
+            <span class="mission-tag">Outer Solar System</span>
+          </div>
+
+          <div class="mission-card glass">
+            <div class="mission-year">2019</div>
+            <h3>Event Horizon Telescope</h3>
+            <p>Linked radio observatories across Earth into a planet-sized virtual dish to capture the first direct shadow of a supermassive black hole.</p>
+            <span class="mission-tag">M87* · 6.5 Billion M☉</span>
+          </div>
+
+          <div class="mission-card glass">
+            <div class="mission-year">2022 — PRESENT</div>
+            <h3>James Webb Space Telescope</h3>
+            <p>Gold-coated 6.5-meter infrared mirror orbiting L2, imaging galaxies born less than 300 million years after the Big Bang.</p>
+            <span class="mission-tag">Infrared · Sun-Earth L2</span>
+          </div>
+
+          <div class="mission-card glass">
+            <div class="mission-year">2023 — PRESENT</div>
+            <h3>Euclid Dark Universe Mapper</h3>
+            <p>Constructing a 3D map of billions of galaxies across 10 billion light-years to trace the invisible architecture of dark matter and dark energy.</p>
+            <span class="mission-tag">Cosmology · 1/3 of Sky</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STARLIGHT LAB: COSMOS TUNER + INTERSTELLAR TRAVEL CALCULATOR -->
+    <section class="page-section" id="lab">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Starlight Lab</div>
+            <h2 class="section-title">Tune the Universe &amp; Plot a Voyage</h2>
+            <p class="section-sub">
+              Adjust live physics parameters for both the website backdrop and the 3D Observatory, or calculate how long it takes to reach deep-space targets.
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Cosmos Engine Tuner -->
+          <div class="lab-panel glass">
+            <h3>Live Cosmos Engine Controls</h3>
+            <p class="panel-desc">Changes apply immediately across the live background starfield and the 3D Observatory above.</p>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Galactic Rotation Speed</span>
+                <span id="val-speed">1.0×</span>
+              </div>
+              <input type="range" id="slider-speed" min="0" max="3" step="0.1" value="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Nebula Cloud Luminosity</span>
+                <span id="val-nebula">100%</span>
+              </div>
+              <input type="range" id="slider-nebula" min="0" max="1.6" step="0.05" value="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Starfield Density</span>
+                <span id="val-density">100%</span>
+              </div>
+              <input type="range" id="slider-density" min="0.35" max="1" step="0.05" value="1" />
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+              <button class="btn btn-warp" id="lab-warp">⚡ Toggle Warp Drive</button>
+              <button class="btn" id="lab-supernova">✦ Trigger Supernova</button>
+              <button class="btn" id="lab-audio">♫ Ambient Synth</button>
+            </div>
+          </div>
+
+          <!-- Interstellar Voyage Calculator -->
+          <div class="lab-panel glass">
+            <h3>Interstellar Voyage Calculator</h3>
+            <p class="panel-desc">Choose a destination and propulsion drive to compute flight duration and radio signal latency.</p>
+
+            <div class="calc-controls">
+              <div>
+                <label class="field-label" for="calc-dest">Destination</label>
+                <select id="calc-dest">
+                  <option value="moon">The Moon (384,400 km)</option>
+                  <option value="mars">Mars — Closest Approach (54.6M km)</option>
+                  <option value="saturn">Saturn (1.2B km)</option>
+                  <option value="alpha" selected>Alpha Centauri (4.37 ly)</option>
+                  <option value="orion">Orion Nebula (1,344 ly)</option>
+                  <option value="sgra">Sagittarius A* Core (26,670 ly)</option>
+                  <option value="andromeda">Andromeda Galaxy M31 (2.54M ly)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="calc-drive">Propulsion System</label>
+                <select id="calc-drive">
+                  <option value="voyager">Voyager Probe (17 km/s)</option>
+                  <option value="parker">Parker Solar Probe (192 km/s)</option>
+                  <option value="fusion" selected>Fusion Sail (0.10 c)</option>
+                  <option value="light">Speed of Light (1.00 c)</option>
+                  <option value="warp">Hyperspace Warp Drive (1,000 c)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="calc-readout">
+              <div>
+                <div class="calc-stat-label">Flight Time</div>
+                <div class="calc-stat-val" id="calc-time">43.7 yr</div>
+              </div>
+              <div>
+                <div class="calc-stat-label">Distance</div>
+                <div class="calc-stat-val" id="calc-dist">4.37 ly</div>
+              </div>
+              <div>
+                <div class="calc-stat-label">Light / Radio Lag</div>
+                <div class="calc-stat-val" id="calc-lag">4.37 yr</div>
+              </div>
+            </div>
+
+            <p class="calc-note" id="calc-note">
+              At 10% of the speed of light, a fusion-propelled starship reaches the Alpha Centauri triple-star system within a single human lifetime.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <a class="brand" href="#top" style="margin-bottom:14px;">
+              <span class="brand-orb" aria-hidden="true"></span>
+              <span class="brand-name">ASTRALIS</span>
+            </a>
+            <p>
+              An interactive deep-space observatory and galaxy exploration website rendered in real time with a self-contained 3D particle &amp; nebula engine.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Keyboard Controls</h4>
+            <ul class="shortcut-list">
+              <li><span class="kbd">Space</span> Toggle Warp Drive</li>
+              <li><span class="kbd">1 – 4</span> Switch 3D Cosmic Realm</li>
+              <li><span class="kbd">S</span> Trigger Supernova Burst</li>
+              <li><span class="kbd">Esc</span> Exit Fullscreen 3D Mode</li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Mission Dispatch</h4>
+            <p>Log your callsign for simulated deep-space observatory alerts.</p>
+            <form class="dispatch-form" id="dispatch-form">
+              <input type="email" id="dispatch-email" placeholder="explorer@astralis.space" required />
+              <button class="btn btn-primary" type="submit">Join</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>ASTRALIS Deep Space Observatory · Real-Time Procedural Cosmos</span>
+          <span>100% Self-Contained Interactive HTML Website</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. SHARED SIMULATION STATE & SCENE DATA
+      // ============================================================
+      const bgCanvas = document.getElementById("space-bg");
+      const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+      const obsCanvas = document.getElementById("obs-canvas");
+      const obsCtx = obsCanvas.getContext("2d", { alpha: false });
+      const obsViewport = document.getElementById("obs-viewport");
+      const obsMarkers = document.getElementById("obs-markers");
+      const toastEl = document.getElementById("toast");
+
+      let currentScene = "galaxy";
+      let currentPoiIdx = 0;
+      let autoOrbit = true;
+      let warpMode = false;
+      let warpFactor = 0;
+      let speedMult = 1.0;
+      let nebulaMult = 1.0;
+      let densityMult = 1.0;
+      let isFullscreen = false;
+      let scrollRatio = 0;
+
+      const cam = {
+        yaw: 0.42,
+        pitch: 0.56,
+        zoom: 1.04,
+        targetYaw: 0.42,
+        targetPitch: 0.56,
+        targetZoom: 1.04,
+        velYaw: 0,
+        velPitch: 0
+      };
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const spriteCache = new Map();
+      function getGlowSprite(r, g, b, softness = 1, coreBoost = true) {
+        const key = `${r},${g},${b},${softness},${coreBoost ? 1 : 0}`;
+        if (spriteCache.has(key)) return spriteCache.get(key);
+        const size = 64;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext("2d");
+        const half = size / 2;
+        const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+        if (coreBoost) {
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.14, `rgba(${Math.min(255, r + 60)},${Math.min(255, g + 60)},${Math.min(255, b + 60)},0.92)`);
+          grad.addColorStop(0.42 / softness, `rgba(${r},${g},${b},0.34)`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        } else {
+          grad.addColorStop(0, `rgba(${r},${g},${b},0.52)`);
+          grad.addColorStop(0.45, `rgba(${r},${g},${b},0.18)`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        }
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+        spriteCache.set(key, c);
+        return c;
+      }
+
+      const SPECTRAL = [
+        [155, 195, 255],
+        [185, 218, 255],
+        [240, 246, 255],
+        [255, 242, 214],
+        [255, 218, 152],
+        [255, 174, 108],
+        [255, 120, 128],
+        [192, 140, 255]
+      ];
+
+      const SCENES = {
+        galaxy: {
+          name: "Spiral Galaxy",
+          defaultYaw: 0.42,
+          defaultPitch: 0.56,
+          defaultZoom: 1.04,
+          distUnit: "kly",
+          distScale: 52.4,
+          pois: [
+            {
+              label: "Sagittarius A*",
+              category: "GALACTIC CORE",
+              title: "Sagittarius A* Core",
+              desc: "A 4.3-million-solar-mass supermassive black hole anchoring the dense golden star bar at the heart of our galaxy.",
+              stats: [["Distance", "26,670 ly"], ["Mass", "4.3M M☉"], ["Class", "SMBH Core"]],
+              pos: [0, 0, 0],
+              view: { yaw: 0.42, pitch: 0.56, zoom: 1.15 }
+            },
+            {
+              label: "Orion-Cygnus Spur",
+              category: "LOCAL SPIRAL ARM",
+              title: "Orion-Cygnus Spiral Arm",
+              desc: "A luminous star-forming filament spanning 10,000 light-years—home to our Solar System and the Orion Nebula.",
+              stats: [["Distance", "0 — 3.5 kly"], ["Width", "3,500 ly"], ["Stars", "~200M"]],
+              pos: [122, 4, 86],
+              view: { yaw: 1.15, pitch: 0.48, zoom: 1.38 }
+            },
+            {
+              label: "Carina-Sagittarius",
+              category: "MAJOR SPIRAL ARM",
+              title: "Carina-Sagittarius Arm",
+              desc: "One of the richest ionized hydrogen corridors in the disk, bursting with massive blue-white O-type supergiants.",
+              stats: [["Radius", "18 kly"], ["H-II Regions", "400+"], ["Age", "~8 Gyr"]],
+              pos: [-145, -6, 105],
+              view: { yaw: -0.68, pitch: 0.52, zoom: 1.32 }
+            },
+            {
+              label: "Omega Centauri",
+              category: "GLOBULAR CLUSTER",
+              title: "Omega Centauri Halo Cluster",
+              desc: "An ancient halo cluster of 10 million tightly bound stars orbiting above the galactic plane.",
+              stats: [["Distance", "17,090 ly"], ["Stars", "10M"], ["Age", "11.5 Gyr"]],
+              pos: [158, -90, -68],
+              view: { yaw: 0.72, pitch: 0.25, zoom: 1.16 }
+            }
+          ]
+        },
+        blackhole: {
+          name: "Black Hole",
+          defaultYaw: 0.2,
+          defaultPitch: 0.22,
+          defaultZoom: 1.06,
+          distUnit: "AU",
+          distScale: 12.6,
+          pois: [
+            {
+              label: "Event Horizon",
+              category: "SINGULARITY BOUNDARY",
+              title: "Schwarzschild Event Horizon",
+              desc: "The causal boundary beyond which spacetime curvature traps all light and matter, framed by a razor-sharp photon sphere.",
+              stats: [["Radius", "62 km"], ["Escape Vel", "> c"], ["Spin a*", "0.998"]],
+              pos: [0, 0, 0],
+              view: { yaw: 0.2, pitch: 0.22, zoom: 1.18 }
+            },
+            {
+              label: "Accretion Disk",
+              category: "RELATIVISTIC PLASMA",
+              title: "Doppler-Beamed Accretion Disk",
+              desc: "Superheated plasma spiraling inward at near-light speed; the approaching edge glows hotter blue-white from relativistic beaming.",
+              stats: [["Temp", "10M K"], ["Orbital Vel", "0.42 c"], ["Emission", "X-Ray"]],
+              pos: [145, 0, 28],
+              view: { yaw: 0.35, pitch: 0.32, zoom: 1.1 }
+            },
+            {
+              label: "Relativistic Jet",
+              category: "MAGNETOSPHERE",
+              title: "Magnetically Collimated Jet",
+              desc: "Twisted magnetic field lines near the spinning ergosphere accelerate charged particles along both rotational poles.",
+              stats: [["Jet Speed", "0.94 c"], ["Span", "1,400 AU"], ["Field", "10⁶ G"]],
+              pos: [0, -148, 0],
+              view: { yaw: 0.14, pitch: 0.14, zoom: 0.94 }
+            }
+          ]
+        },
+        nebula: {
+          name: "Nebula Nursery",
+          defaultYaw: 0.15,
+          defaultPitch: 0.18,
+          defaultZoom: 1.0,
+          distUnit: "ly",
+          distScale: 84.0,
+          pois: [
+            {
+              label: "Eta Carinae",
+              category: "LUMINOUS HYPERGIANT",
+              title: "Eta Carinae Binary Core",
+              desc: "Radiates five million times the Sun's energy, carving sweeping cavities into the surrounding star-forming clouds.",
+              stats: [["Luminosity", "5M L☉"], ["Mass", "~120 M☉"], ["Distance", "7,500 ly"]],
+              pos: [0, 0, 0],
+              view: { yaw: 0.15, pitch: 0.18, zoom: 1.14 }
+            },
+            {
+              label: "Molecular Pillars",
+              category: "STAR NURSERY",
+              title: "Ionized Molecular Pillars",
+              desc: "Cold towers of molecular hydrogen and dust resisting ultraviolet winds while incubating newborn protostars inside.",
+              stats: [["Height", "4.5 ly"], ["Gas Temp", "8,000 K"], ["Ion", "Hα / O III"]],
+              pos: [-115, 32, 62],
+              view: { yaw: -0.48, pitch: 0.24, zoom: 1.2 }
+            },
+            {
+              label: "Vela Pulsar",
+              category: "NEUTRON REMNANT",
+              title: "Vela-Class Lighthouse Pulsar",
+              desc: "A city-sized magnetized neutron star spinning 11 times per second and sweeping twin synchrotron beams across the nebula.",
+              stats: [["Diameter", "20 km"], ["Spin", "11 Hz"], ["Density", "10¹⁴ g/cm³"]],
+              pos: [130, -52, -42],
+              view: { yaw: 0.76, pitch: 0.2, zoom: 1.18 }
+            }
+          ]
+        },
+        solar: {
+          name: "Solar System",
+          defaultYaw: 0.55,
+          defaultPitch: 0.62,
+          defaultZoom: 1.0,
+          distUnit: "AU",
+          distScale: 30.1,
+          pois: [
+            {
+              label: "Sol (Sun)",
+              category: "G2V MAIN SEQUENCE",
+              title: "Sol — Central Star",
+              desc: "Holds 99.86% of the Solar System's mass, fusing 600 million tons of hydrogen into helium every second.",
+              stats: [["Surface", "5,778 K"], ["Diameter", "1.39M km"], ["Age", "4.6 Gyr"]],
+              pos: [0, 0, 0],
+              planetIdx: -1,
+              view: { yaw: 0.55, pitch: 0.62, zoom: 1.16 }
+            },
+            {
+              label: "Earth",
+              category: "OCEAN WORLD",
+              title: "Earth & Luna",
+              desc: "Our temperate ocean planet shielded by a dipolar magnetosphere, stabilized by an unusually large Moon.",
+              stats: [["Orbit", "1.00 AU"], ["Year", "365.25 d"], ["Moons", "1"]],
+              pos: [0, 0, 0],
+              planetIdx: 2,
+              view: { yaw: 0.55, pitch: 0.55, zoom: 1.38 }
+            },
+            {
+              label: "Jupiter",
+              category: "GAS GIANT",
+              title: "Jupiter — Jovian Giant",
+              desc: "More massive than all other planets combined, sculpting the Solar System's orbits with 95 known moons.",
+              stats: [["Orbit", "5.20 AU"], ["Year", "11.86 yr"], ["Moons", "95"]],
+              pos: [0, 0, 0],
+              planetIdx: 4,
+              view: { yaw: 0.8, pitch: 0.52, zoom: 1.08 }
+            },
+            {
+              label: "Saturn",
+              category: "RINGED GIANT",
+              title: "Saturn & Ice Rings",
+              desc: "Encircled by a 282,000-km ring system made of 99.9% pure water ice particles sculpted by shepherd moons.",
+              stats: [["Orbit", "9.58 AU"], ["Year", "29.45 yr"], ["Moons", "146"]],
+              pos: [0, 0, 0],
+              planetIdx: 5,
+              view: { yaw: 0.4, pitch: 0.46, zoom: 1.0 }
+            }
+          ]
+        }
+      };
+
+      // ============================================================
+      // 2. PROCEDURAL 3D COSMIC DATASETS
+      // ============================================================
+      const bgStars = [];
+      {
+        const rand = mulberry32(104729);
+        for (let i = 0; i < 820; i++) {
+          const u = rand() * 2 - 1;
+          const th = rand() * Math.PI * 2;
+          const s = Math.sqrt(1 - u * u);
+          bgStars.push({
+            x: s * Math.cos(th),
+            y: u,
+            z: s * Math.sin(th),
+            size: 0.65 + Math.pow(rand(), 3) * 2.0,
+            alpha: 0.25 + rand() * 0.72,
+            phase: rand() * Math.PI * 2,
+            twinkle: 0.8 + rand() * 2.2,
+            col: SPECTRAL[Math.floor(rand() * SPECTRAL.length)]
+          });
+        }
+      }
+
+      const warpStreaks = [];
+      {
+        const rand = mulberry32(88317);
+        for (let i = 0; i < 220; i++) {
+          const angle = rand() * Math.PI * 2;
+          const rad = 18 + rand() * 520;
+          warpStreaks.push({
+            x: Math.cos(angle) * rad,
+            y: Math.sin(angle) * rad,
+            z: rand() * 900 + 40,
+            speed: 14 + rand() * 24,
+            col: SPECTRAL[Math.floor(rand() * 4)]
+          });
+        }
+      }
+
+      const galaxyStars = [];
+      const galaxyNebulae = [];
+      {
+        const rand = mulberry32(42197);
+        const ARMS = 4;
+        const MAX_R = 285;
+        for (let i = 0; i < 3200; i++) {
+          const isHalo = i > 2900;
+          const isCore = i < 580;
+          let x, y, z, r, col, size, alpha;
+          if (isCore) {
+            const dist = Math.pow(rand(), 1.8) * 60;
+            const ang = rand() * Math.PI * 2;
+            x = Math.cos(ang) * dist * 1.42;
+            z = Math.sin(ang) * dist * 0.78;
+            y = (rand() - 0.5) * 22 * Math.exp(-dist / 40);
+            r = Math.hypot(x, z);
+            col = rand() < 0.65 ? [255, 232, 185] : [255, 198, 130];
+            size = 1.1 + Math.pow(rand(), 2) * 2.3;
+            alpha = 0.45 + rand() * 0.55;
+          } else if (isHalo) {
+            const dist = 40 + rand() * 265;
+            const u = rand() * 2 - 1;
+            const th = rand() * Math.PI * 2;
+            const s = Math.sqrt(1 - u * u);
+            x = s * Math.cos(th) * dist;
+            y = u * dist * 0.56;
+            z = s * Math.sin(th) * dist;
+            r = Math.hypot(x, z);
+            col = SPECTRAL[Math.floor(rand() * SPECTRAL.length)];
+            size = 0.8 + rand() * 1.4;
+            alpha = 0.25 + rand() * 0.5;
+          } else {
+            const arm = i % ARMS;
+            const t = Math.pow(rand(), 0.78);
+            const dist = 24 + t * (MAX_R - 24);
+            const theta = (arm / ARMS) * Math.PI * 2 + dist * 0.0175 + (0.14 + t * 0.42) * (rand() + rand() - 1);
+            x = Math.cos(theta) * dist;
+            z = Math.sin(theta) * dist;
+            y = (rand() + rand() - 1) * (15 * Math.exp(-dist / 130) + 3.4);
+            r = dist;
+            const cRoll = rand();
+            if (dist < 82 && cRoll < 0.55) col = [255, 222, 168];
+            else if (cRoll < 0.14) col = [255, 118, 178];
+            else if (cRoll < 0.52) col = [132, 206, 255];
+            else if (cRoll < 0.78) col = [184, 152, 255];
+            else col = [245, 248, 255];
+            size = 0.9 + Math.pow(rand(), 3.2) * 3.3;
+            alpha = 0.35 + (1 - t * 0.45) * 0.62;
+          }
+          galaxyStars.push({
+            x, y, z, r,
+            ang: Math.atan2(z, x),
+            omega: 0.16 / Math.pow(Math.max(r, 18), 0.62),
+            col, size, alpha,
+            sparkle: rand() > 0.985,
+            phase: rand() * Math.PI * 2
+          });
+        }
+
+        const nebColors = [
+          [74, 148, 255],
+          [148, 86, 255],
+          [240, 86, 168],
+          [56, 212, 255]
+        ];
+        for (let i = 0; i < 96; i++) {
+          const isCorePuff = i < 14;
+          let x, y, z, col, radius, alpha;
+          if (isCorePuff) {
+            const d = rand() * 36;
+            const a = rand() * Math.PI * 2;
+            x = Math.cos(a) * d;
+            z = Math.sin(a) * d;
+            y = (rand() - 0.5) * 10;
+            col = [255, 204, 136];
+            radius = 44 + rand() * 52;
+            alpha = 0.2;
+          } else {
+            const arm = i % ARMS;
+            const t = 0.12 + rand() * 0.82;
+            const d = 35 + t * 220;
+            const theta = (arm / ARMS) * Math.PI * 2 + d * 0.0175 + (rand() - 0.5) * 0.24;
+            x = Math.cos(theta) * d;
+            z = Math.sin(theta) * d;
+            y = (rand() - 0.5) * 12;
+            col = nebColors[Math.floor(rand() * nebColors.length)];
+            radius = 36 + rand() * 64;
+            alpha = 0.095 + rand() * 0.08;
+          }
+          const r = Math.hypot(x, z);
+          galaxyNebulae.push({
+            x, y, z, r,
+            ang: Math.atan2(z, x),
+            omega: 0.16 / Math.pow(Math.max(r, 22), 0.62),
+            col, radius, alpha
+          });
+        }
+      }
+
+      const bhDisk = [];
+      const bhJets = [];
+      {
+        const rand = mulberry32(99013);
+        for (let i = 0; i < 2300; i++) {
+          const t = Math.pow(rand(), 1.35);
+          const r = 64 + t * 210;
+          bhDisk.push({
+            r,
+            ang: rand() * Math.PI * 2,
+            y: (2.5 + t * 14) * (rand() + rand() - 1),
+            omega: 2.2 / Math.pow(r / 55, 1.35),
+            size: 1.0 + Math.pow(rand(), 2) * 2.7,
+            hot: 1 - t,
+            alpha: 0.32 + (1 - t) * 0.65
+          });
+        }
+        for (let i = 0; i < 360; i++) {
+          const h = rand() * 260;
+          bhJets.push({
+            dir: i % 2 === 0 ? 1 : -1,
+            h,
+            rad: rand() * (4 + (h / 260) * 30),
+            ang: rand() * Math.PI * 2,
+            speed: 45 + rand() * 60,
+            size: 1.1 + rand() * 2.2
+          });
+        }
+      }
+
+      const nurseryClouds = [];
+      const nurseryStars = [];
+      {
+        const rand = mulberry32(77351);
+        const palette = [
+          [255, 86, 146],
+          [56, 224, 245],
+          [138, 92, 255],
+          [255, 168, 86],
+          [66, 135, 255]
+        ];
+        for (let i = 0; i < 130; i++) {
+          const c = i % 4;
+          const cx = c === 0 ? -92 : c === 1 ? 84 : c === 2 ? 0 : -15;
+          const cy = c === 0 ? 22 : c === 1 ? -30 : c === 2 ? 0 : -62;
+          const cz = c === 0 ? 44 : c === 1 ? -34 : c === 2 ? 0 : 82;
+          nurseryClouds.push({
+            x: cx + (rand() + rand() - 1) * 120,
+            y: cy + (rand() + rand() - 1) * 90,
+            z: cz + (rand() + rand() - 1) * 120,
+            col: palette[Math.floor(rand() * palette.length)],
+            radius: 48 + rand() * 88,
+            alpha: 0.08 + rand() * 0.11,
+            phase: rand() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 1900; i++) {
+          const inCore = i < 340;
+          const spread = inCore ? 64 : 255;
+          nurseryStars.push({
+            x: (rand() + rand() - 1) * spread,
+            y: (rand() + rand() - 1) * spread * 0.78,
+            z: (rand() + rand() - 1) * spread,
+            col: inCore ? (rand() < 0.7 ? [175, 225, 255] : [255, 244, 218]) : SPECTRAL[Math.floor(rand() * SPECTRAL.length)],
+            size: inCore ? 1.3 + Math.pow(rand(), 2) * 2.9 : 0.8 + Math.pow(rand(), 3) * 2.5,
+            alpha: 0.35 + rand() * 0.65,
+            sparkle: rand() > 0.975,
+            phase: rand() * Math.PI * 2
+          });
+        }
+      }
+
+      const PLANETS = [
+        { name: "Mercury", orbit: 56,  radius: 3.4, speed: 1.65, ang: 0.8,  col: [188, 178, 170], glow: [200, 190, 180] },
+        { name: "Venus",   orbit: 78,  radius: 5.2, speed: 1.18, ang: 2.3,  col: [242, 206, 146], glow: [255, 215, 145] },
+        { name: "Earth",   orbit: 106, radius: 5.8, speed: 0.92, ang: 0.35, col: [84, 174, 255],  glow: [92, 212, 255], hasMoon: true },
+        { name: "Mars",    orbit: 134, radius: 4.5, speed: 0.72, ang: 4.1,  col: [232, 114, 78],  glow: [255, 130, 88] },
+        { name: "Jupiter", orbit: 186, radius: 13.5, speed: 0.42, ang: 1.45, col: [228, 182, 134], glow: [245, 192, 138] },
+        { name: "Saturn",  orbit: 236, radius: 11.2, speed: 0.31, ang: 5.2,  col: [236, 214, 158], glow: [250, 224, 165], rings: true },
+        { name: "Uranus",  orbit: 280, radius: 7.8, speed: 0.22, ang: 3.05, col: [132, 224, 238], glow: [142, 234, 248] },
+        { name: "Neptune", orbit: 318, radius: 7.6, speed: 0.17, ang: 0.95, col: [78, 132, 255],  glow: [92, 156, 255] }
+      ];
+      const asteroids = [];
+      {
+        const rand = mulberry32(314159);
+        for (let i = 0; i < 520; i++) {
+          asteroids.push({
+            orbit: 150 + rand() * 20,
+            ang: rand() * Math.PI * 2,
+            y: (rand() - 0.5) * 6,
+            speed: 0.52 + rand() * 0.14,
+            size: 0.7 + rand() * 1.3
+          });
+        }
+      }
+
+      const supernovae = [];
+      const meteors = [];
+
+      // ============================================================
+      // 3. CANVAS SIZING & SHARED 3D RENDERER
+      // ============================================================
+      let bgW = window.innerWidth, bgH = window.innerHeight;
+      let obsW = 900, obsH = 540;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const rect = obsViewport.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          obsW = rect.width;
+          obsH = rect.height;
+          obsCanvas.width = Math.floor(obsW * dpr);
+          obsCanvas.height = Math.floor(obsH * dpr);
+          obsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      function projectPoint(x, y, z, w, h, yaw, pitch, zoom, shiftX = 0, shiftY = 0) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const fov = Math.min(w, h) * 0.92 * zoom;
+        const depth = z2 + 660;
+        if (depth <= 18) return null;
+        const scale = fov / depth;
+        return {
+          sx: w * 0.5 + shiftX + x1 * scale,
+          sy: h * 0.5 + shiftY + y2 * scale,
+          scale, depth, rx: x1, ry: y2, rz: z2
+        };
+      }
+
+      function drawSparkle(ctx, sx, sy, size, alpha) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(225, 242, 255, ${alpha * 0.65})`;
+        ctx.lineWidth = 0.8;
+        const len = size * 3.6;
+        ctx.beginPath();
+        ctx.moveTo(sx - len, sy);
+        ctx.lineTo(sx + len, sy);
+        ctx.moveTo(sx, sy - len);
+        ctx.lineTo(sx, sy + len);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderBackdrop(ctx, w, h, yaw, pitch, t, sceneKey) {
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        bgGrad.addColorStop(0, sceneKey === "nebula" ? "#0d0924" : "#080d24");
+        bgGrad.addColorStop(0.55, "#030510");
+        bgGrad.addColorStop(1, "#010207");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const cy = Math.cos(yaw * 0.35), sy = Math.sin(yaw * 0.35);
+        const cp = Math.cos(pitch * 0.35), sp = Math.sin(pitch * 0.35);
+        const fov = Math.max(w, h) * 0.76;
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const x1 = s.x * cy - s.z * sy;
+          const z1 = s.x * sy + s.z * cy;
+          const y2 = s.y * cp - z1 * sp;
+          const z2 = s.y * sp + z1 * cp;
+          if (z2 < -0.25) continue;
+          const sx = w * 0.5 + (x1 / (z2 + 1.4)) * fov;
+          const sy2 = h * 0.5 + (y2 / (z2 + 1.4)) * fov;
+          if (sx < -4 || sx > w + 4 || sy2 < -4 || sy2 > h + 4) continue;
+          const tw = 0.65 + 0.35 * Math.sin(t * s.twinkle + s.phase);
+          ctx.fillStyle = `rgba(${s.col[0]},${s.col[1]},${s.col[2]},${(s.alpha * tw).toFixed(3)})`;
+          ctx.fillRect(sx, sy2, s.size, s.size);
+        }
+      }
+
+      function renderGalaxyOn(ctx, w, h, yaw, pitch, zoom, t, shiftX = 0, shiftY = 0, densityScale = 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        if (nebulaMult > 0.01) {
+          for (let i = 0; i < galaxyNebulae.length; i++) {
+            const n = galaxyNebulae[i];
+            const ang = n.ang + t * n.omega * speedMult;
+            const p = projectPoint(Math.cos(ang) * n.r, n.y, Math.sin(ang) * n.r, w, h, yaw, pitch, zoom, shiftX, shiftY);
+            if (!p) continue;
+            const rad = n.radius * p.scale;
+            if (p.sx + rad < 0 || p.sx - rad > w || p.sy + rad < 0 || p.sy - rad > h) continue;
+            const sp = getGlowSprite(n.col[0], n.col[1], n.col[2], 1.2, false);
+            ctx.globalAlpha = Math.min(0.62, n.alpha * nebulaMult);
+            ctx.drawImage(sp, p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+          }
+        }
+
+        const coreP = projectPoint(0, 0, 0, w, h, yaw, pitch, zoom, shiftX, shiftY);
+        if (coreP) {
+          const r1 = 88 * coreP.scale;
+          ctx.globalAlpha = 0.72 * Math.max(0.5, nebulaMult);
+          ctx.drawImage(getGlowSprite(255, 214, 150, 1.0, true), coreP.sx - r1, coreP.sy - r1, r1 * 2, r1 * 2);
+          const r2 = 32 * coreP.scale;
+          ctx.globalAlpha = 0.95;
+          ctx.drawImage(getGlowSprite(255, 248, 232, 0.9, true), coreP.sx - r2, coreP.sy - r2, r2 * 2, r2 * 2);
+        }
+
+        const count = Math.floor(galaxyStars.length * densityMult * densityScale);
+        for (let i = 0; i < count; i++) {
+          const st = galaxyStars[i];
+          const ang = st.ang + t * st.omega * speedMult;
+          const p = projectPoint(Math.cos(ang) * st.r, st.y, Math.sin(ang) * st.r, w, h, yaw, pitch, zoom, shiftX, shiftY);
+          if (!p || p.sx < -20 || p.sx > w + 20 || p.sy < -20 || p.sy > h + 20) continue;
+          const rad = Math.max(1.1, st.size * p.scale * 2.45);
+          const tw = st.sparkle ? 0.72 + 0.28 * Math.sin(t * 4 + st.phase) : 1;
+          ctx.globalAlpha = Math.min(1, st.alpha * tw);
+          ctx.drawImage(getGlowSprite(st.col[0], st.col[1], st.col[2], 1.0, true), p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+          if (st.sparkle && rad > 3.2) drawSparkle(ctx, p.sx, p.sy, rad * 0.7, st.alpha * tw);
+        }
+        ctx.restore();
+      }
+
+      function renderBlackHoleOn(ctx, w, h, yaw, pitch, zoom, t) {
+        const center = projectPoint(0, 0, 0, w, h, yaw, pitch, zoom);
+        if (!center) return;
+        const horizonR = 45 * center.scale;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const haloR = horizonR * 4.1;
+        ctx.globalAlpha = 0.34 * Math.max(0.4, nebulaMult);
+        ctx.drawImage(getGlowSprite(255, 146, 68, 1.0, false), center.sx - haloR, center.sy - haloR, haloR * 2, haloR * 2);
+
+        const grad = ctx.createRadialGradient(center.sx, center.sy, horizonR * 0.94, center.sx, center.sy, horizonR * 1.78);
+        grad.addColorStop(0, "rgba(255,245,220,0)");
+        grad.addColorStop(0.28, "rgba(255,224,160,0.85)");
+        grad.addColorStop(0.55, "rgba(255,138,62,0.42)");
+        grad.addColorStop(1, "rgba(120,48,220,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(center.sx, center.sy, horizonR * 1.78, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < bhJets.length; i++) {
+          const j = bhJets[i];
+          const hh = (j.h + t * j.speed * speedMult) % 260;
+          const fade = Math.sin((hh / 260) * Math.PI);
+          const spread = (hh / 260) * 1.1 + 0.18;
+          const ang = j.ang + t * 2.2 * speedMult;
+          const p = projectPoint(Math.cos(ang) * j.rad * spread, j.dir * (38 + hh), Math.sin(ang) * j.rad * spread, w, h, yaw, pitch, zoom);
+          if (!p) continue;
+          const r = Math.max(1.2, j.size * p.scale * 2.7);
+          ctx.globalAlpha = 0.42 * fade * Math.max(0.35, nebulaMult);
+          ctx.drawImage(getGlowSprite(115, 196, 255, 1.0, true), p.sx - r, p.sy - r, r * 2, r * 2);
+        }
+
+        const diskCount = Math.floor(bhDisk.length * densityMult);
+        const frontDisk = [];
+        for (let i = 0; i < diskCount; i++) {
+          const d = bhDisk[i];
+          const ang = d.ang + t * d.omega * speedMult;
+          const p = projectPoint(Math.cos(ang) * d.r, d.y, Math.sin(ang) * d.r, w, h, yaw, pitch, zoom);
+          if (!p) continue;
+          const doppler = Math.max(-1, Math.min(1, -p.rx / 180));
+          const item = { p, d, doppler };
+          if (p.rz < 0) frontDisk.push(item);
+          else drawDiskParticle(ctx, item);
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center.sx, center.sy, horizonR, 0, Math.PI * 2);
+        ctx.fillStyle = "#010104";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,232,185,0.85)";
+        ctx.lineWidth = Math.max(1.4, horizonR * 0.045);
+        ctx.shadowColor = "rgba(255,168,76,0.9)";
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < frontDisk.length; i++) drawDiskParticle(ctx, frontDisk[i]);
+        ctx.restore();
+      }
+
+      function drawDiskParticle(ctx, { p, d, doppler }) {
+        const boost = 0.72 + doppler * 0.48;
+        let rCol, gCol, bCol;
+        if (doppler > 0.25 && d.hot > 0.35) { rCol = 210; gCol = 232; bCol = 255; }
+        else if (d.hot > 0.55) { rCol = 255; gCol = 210; bCol = 135; }
+        else if (d.hot > 0.25) { rCol = 255; gCol = 128; bCol = 66; }
+        else { rCol = 195; gCol = 58; bCol = 78; }
+        const rad = Math.max(1.2, d.size * p.scale * 2.8);
+        ctx.globalAlpha = Math.min(1, d.alpha * boost);
+        ctx.drawImage(getGlowSprite(rCol, gCol, bCol, 1.0, true), p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+      }
+
+      function renderNebulaOn(ctx, w, h, yaw, pitch, zoom, t) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        if (nebulaMult > 0.01) {
+          for (let i = 0; i < nurseryClouds.length; i++) {
+            const c = nurseryClouds[i];
+            const drift = Math.sin(t * 0.35 * speedMult + c.phase) * 5;
+            const p = projectPoint(c.x + drift, c.y, c.z, w, h, yaw, pitch, zoom);
+            if (!p) continue;
+            const rad = c.radius * p.scale;
+            if (p.sx + rad < 0 || p.sx - rad > w || p.sy + rad < 0 || p.sy - rad > h) continue;
+            ctx.globalAlpha = Math.min(0.65, c.alpha * nebulaMult);
+            ctx.drawImage(getGlowSprite(c.col[0], c.col[1], c.col[2], 1.15, false), p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+          }
+        }
+        const pulsarPos = SCENES.nebula.pois[2].pos;
+        const pp = projectPoint(pulsarPos[0], pulsarPos[1], pulsarPos[2], w, h, yaw, pitch, zoom);
+        if (pp) {
+          const beamLen = 110 * pp.scale;
+          ctx.save();
+          ctx.translate(pp.sx, pp.sy);
+          ctx.rotate(t * 3.4 * speedMult);
+          const bg = ctx.createLinearGradient(-beamLen, 0, beamLen, 0);
+          bg.addColorStop(0, "rgba(92,225,255,0)");
+          bg.addColorStop(0.45, "rgba(92,225,255,0.35)");
+          bg.addColorStop(0.5, "rgba(255,255,255,0.95)");
+          bg.addColorStop(0.55, "rgba(92,225,255,0.35)");
+          bg.addColorStop(1, "rgba(92,225,255,0)");
+          ctx.strokeStyle = bg;
+          ctx.lineWidth = Math.max(2, 4 * pp.scale);
+          ctx.beginPath();
+          ctx.moveTo(-beamLen, 0);
+          ctx.lineTo(beamLen, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+        const count = Math.floor(nurseryStars.length * densityMult);
+        for (let i = 0; i < count; i++) {
+          const st = nurseryStars[i];
+          const p = projectPoint(st.x, st.y, st.z, w, h, yaw, pitch, zoom);
+          if (!p || p.sx < -20 || p.sx > w + 20 || p.sy < -20 || p.sy > h + 20) continue;
+          const rad = Math.max(1.1, st.size * p.scale * 2.5);
+          const tw = 0.78 + 0.22 * Math.sin(t * 2.8 + st.phase);
+          ctx.globalAlpha = Math.min(1, st.alpha * tw);
+          ctx.drawImage(getGlowSprite(st.col[0], st.col[1], st.col[2], 1.0, true), p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+          if (st.sparkle && rad > 3) drawSparkle(ctx, p.sx, p.sy, rad * 0.8, st.alpha * tw);
+        }
+        ctx.restore();
+      }
+
+      function renderSolarOn(ctx, w, h, yaw, pitch, zoom, t) {
+        ctx.save();
+        for (let i = 0; i < PLANETS.length; i++) {
+          const pl = PLANETS[i];
+          ctx.beginPath();
+          let started = false;
+          for (let s = 0; s <= 90; s++) {
+            const a = (s / 90) * Math.PI * 2;
+            const p = projectPoint(Math.cos(a) * pl.orbit, 0, Math.sin(a) * pl.orbit, w, h, yaw, pitch, zoom);
+            if (!p) continue;
+            if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+            else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = "rgba(130, 175, 255, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "rgba(190, 200, 220, 0.42)";
+        const aCount = Math.floor(asteroids.length * densityMult);
+        for (let i = 0; i < aCount; i++) {
+          const a = asteroids[i];
+          const ang = a.ang + t * a.speed * 0.22 * speedMult;
+          const p = projectPoint(Math.cos(ang) * a.orbit, a.y, Math.sin(ang) * a.orbit, w, h, yaw, pitch, zoom);
+          if (!p) continue;
+          const sz = Math.max(0.8, a.size * p.scale);
+          ctx.fillRect(p.sx, p.sy, sz, sz);
+        }
+        ctx.restore();
+
+        const bodies = [];
+        const sunP = projectPoint(0, 0, 0, w, h, yaw, pitch, zoom);
+        if (sunP) bodies.push({ type: "sun", p: sunP, depth: sunP.depth });
+
+        PLANETS.forEach((pl) => {
+          const ang = pl.ang + t * pl.speed * 0.45 * speedMult;
+          const x = Math.cos(ang) * pl.orbit;
+          const z = Math.sin(ang) * pl.orbit;
+          pl._pos = [x, 0, z];
+          const p = projectPoint(x, 0, z, w, h, yaw, pitch, zoom);
+          if (p) bodies.push({ type: "planet", pl, p, depth: p.depth });
+        });
+        bodies.sort((a, b) => b.depth - a.depth);
+
+        for (const b of bodies) {
+          if (b.type === "sun") {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const rGlow = 72 * b.p.scale * Math.max(0.55, nebulaMult);
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(getGlowSprite(255, 172, 62, 1.0, true), b.p.sx - rGlow, b.p.sy - rGlow, rGlow * 2, rGlow * 2);
+            const rCore = 23 * b.p.scale;
+            ctx.globalAlpha = 1;
+            ctx.drawImage(getGlowSprite(255, 246, 212, 0.9, true), b.p.sx - rCore, b.p.sy - rCore, rCore * 2, rCore * 2);
+            ctx.restore();
+          } else {
+            const { pl, p } = b;
+            const r = Math.max(2.6, pl.radius * p.scale);
+            if (pl.rings) {
+              ctx.save();
+              ctx.translate(p.sx, p.sy);
+              ctx.rotate(-0.32);
+              ctx.scale(1, 0.36);
+              ctx.beginPath();
+              ctx.arc(0, 0, r * 2.15, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(235, 212, 165, 0.58)";
+              ctx.lineWidth = Math.max(1.5, r * 0.42);
+              ctx.stroke();
+              ctx.restore();
+            }
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const hr = r * 2.5;
+            ctx.globalAlpha = 0.45;
+            ctx.drawImage(getGlowSprite(pl.glow[0], pl.glow[1], pl.glow[2], 1.1, false), p.sx - hr, p.sy - hr, hr * 2, hr * 2);
+            ctx.restore();
+
+            const grad = ctx.createRadialGradient(p.sx - r * 0.32, p.sy - r * 0.32, r * 0.1, p.sx, p.sy, r);
+            grad.addColorStop(0, `rgb(${Math.min(255, pl.col[0] + 65)},${Math.min(255, pl.col[1] + 65)},${Math.min(255, pl.col[2] + 65)})`);
+            grad.addColorStop(0.55, `rgb(${pl.col[0]},${pl.col[1]},${pl.col[2]})`);
+            grad.addColorStop(1, "rgb(10, 14, 28)");
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            if (pl.hasMoon) {
+              const ma = t * 2.8 * speedMult;
+              const mp = projectPoint(pl._pos[0] + Math.cos(ma) * 14, 2.2, pl._pos[2] + Math.sin(ma) * 14, w, h, yaw, pitch, zoom);
+              if (mp) {
+                ctx.beginPath();
+                ctx.arc(mp.sx, mp.sy, Math.max(1.4, 1.8 * mp.scale), 0, Math.PI * 2);
+                ctx.fillStyle = "#dce6f7";
+                ctx.fill();
+              }
+            }
+          }
+        }
+      }
+
+      function renderWarpOn(ctx, w, h, dt) {
+        if (warpFactor <= 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < warpStreaks.length; i++) {
+          const s = warpStreaks[i];
+          const f1 = 420 / s.z;
+          const f2 = 420 / (s.z + 28 + warpFactor * 95);
+          ctx.strokeStyle = `rgba(${s.col[0]},${s.col[1]},${s.col[2]},${(warpFactor * 0.72).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, (1 - s.z / 920) * 2.3);
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + s.x * f2, h * 0.5 + s.y * f2);
+          ctx.lineTo(w * 0.5 + s.x * f1, h * 0.5 + s.y * f1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function spawnSupernova(target, x, y) {
+        const particles = [];
+        const colors = [[92, 225, 255], [255, 215, 128], [255, 110, 175], [185, 145, 255]];
+        for (let i = 0; i < 95; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.pow(Math.random(), 0.7) * 6.2;
+          particles.push({
+            x: 0, y: 0,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            col: colors[Math.floor(Math.random() * colors.length)],
+            size: 1.5 + Math.random() * 2.8
+          });
+        }
+        supernovae.push({ target, x, y, age: 0, maxAge: 2.1, particles });
+        showToast("SUPERNOVA SHOCKWAVE DETECTED");
+      }
+
+      function renderEffectsOn(ctx, targetName) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < supernovae.length; i++) {
+          const sn = supernovae[i];
+          if (sn.target !== targetName) continue;
+          const prog = sn.age / sn.maxAge;
+          const fade = Math.pow(1 - prog, 1.6);
+          ctx.strokeStyle = `rgba(130, 225, 255, ${fade * 0.65})`;
+          ctx.lineWidth = Math.max(1, 3.2 * fade);
+          ctx.beginPath();
+          ctx.arc(sn.x, sn.y, prog * 180, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (prog < 0.35) {
+            const flashR = (1 - prog / 0.35) * 90;
+            ctx.globalAlpha = (1 - prog / 0.35) * 0.95;
+            ctx.drawImage(getGlowSprite(255, 240, 200, 0.9, true), sn.x - flashR, sn.y - flashR, flashR * 2, flashR * 2);
+          }
+          for (let j = 0; j < sn.particles.length; j++) {
+            const pt = sn.particles[j];
+            const r = pt.size * (1.2 + fade);
+            ctx.globalAlpha = fade;
+            ctx.drawImage(getGlowSprite(pt.col[0], pt.col[1], pt.col[2], 1.0, true), sn.x + pt.x - r, sn.y + pt.y - r, r * 2, r * 2);
+          }
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 4. UI INTERACTIVITY, MARKERS, AUDIO & CALCULATOR
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 2200);
+      }
+
+      let poiEls = [];
+      function rebuildMarkers() {
+        obsMarkers.innerHTML = "";
+        poiEls = [];
+        SCENES[currentScene].pois.forEach((poi, idx) => {
+          const el = document.createElement("div");
+          el.className = "poi-marker" + (idx === currentPoiIdx ? " selected" : "");
+          el.innerHTML = `<span class="poi-dot"></span><span class="poi-tag">${poi.label}</span>`;
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectPoi(idx, true);
+          });
+          obsMarkers.appendChild(el);
+          poiEls.push(el);
+        });
+      }
+
+      function selectPoi(idx, fly = true) {
+        const list = SCENES[currentScene].pois;
+        currentPoiIdx = ((idx % list.length) + list.length) % list.length;
+        const poi = list[currentPoiIdx];
+        document.getElementById("poi-category").textContent = poi.category;
+        document.getElementById("poi-title").textContent = poi.title;
+        document.getElementById("poi-desc").textContent = poi.desc;
+        document.getElementById("sl1").textContent = poi.stats[0][0];
+        document.getElementById("sv1").textContent = poi.stats[0][1];
+        document.getElementById("sl2").textContent = poi.stats[1][0];
+        document.getElementById("sv2").textContent = poi.stats[1][1];
+        document.getElementById("sl3").textContent = poi.stats[2][0];
+        document.getElementById("sv3").textContent = poi.stats[2][1];
+        poiEls.forEach((el, i) => el.classList.toggle("selected", i === currentPoiIdx));
+        if (fly && poi.view) {
+          cam.targetYaw = poi.view.yaw;
+          cam.targetPitch = poi.view.pitch;
+          cam.targetZoom = poi.view.zoom;
+        }
+      }
+
+      function switchScene(sceneKey, poiIdx = 0) {
+        if (!SCENES[sceneKey]) return;
+        currentScene = sceneKey;
+        currentPoiIdx = poiIdx;
+        const cfg = SCENES[sceneKey];
+        document.querySelectorAll("[data-scene]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.scene === sceneKey);
+        });
+        cam.targetYaw = cfg.defaultYaw;
+        cam.targetPitch = cfg.defaultPitch;
+        cam.targetZoom = cfg.defaultZoom;
+        rebuildMarkers();
+        selectPoi(poiIdx, true);
+        showToast(`3D REALM: ${cfg.name.toUpperCase()}`);
+      }
+
+      function toggleWarp() {
+        warpMode = !warpMode;
+        document.querySelectorAll(".btn-warp").forEach((b) => b.classList.toggle("active", warpMode));
+        showToast(warpMode ? "WARP DRIVE ENGAGED // HYPERSPACE" : "SUBLIGHT IMPULSE RESTORED");
+      }
+
+      function setFullscreen(on) {
+        isFullscreen = on;
+        document.body.classList.toggle("fullscreen-3d", on);
+        resizeCanvases();
+        showToast(on ? "FULLSCREEN 3D EXPLORER — DRAG TO ORBIT, SCROLL TO ZOOM" : "RETURNED TO WEBSITE VIEW");
+      }
+
+      // Web Audio API generative deep-space ambient synth
+      let audioCtx = null, audioGain = null, audioOn = false;
+      function toggleAudio() {
+        if (!audioOn) {
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+              audioGain = audioCtx.createGain();
+              audioGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+              audioGain.connect(audioCtx.destination);
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.value = 340;
+              filter.connect(audioGain);
+              [65.41, 98.0, 146.83, 246.94].forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                osc.type = idx % 2 === 0 ? "sine" : "triangle";
+                osc.frequency.value = f;
+                const g = audioCtx.createGain();
+                g.gain.value = idx === 0 ? 0.34 : 0.14 / idx;
+                osc.connect(g);
+                g.connect(filter);
+                osc.start();
+              });
+              const lfo = audioCtx.createOscillator();
+              const lfoGain = audioCtx.createGain();
+              lfo.frequency.value = 0.08;
+              lfoGain.gain.value = 135;
+              lfo.connect(lfoGain);
+              lfoGain.connect(filter.frequency);
+              lfo.start();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            audioGain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 1.1);
+            audioOn = true;
+            showToast("DEEP-SPACE AMBIENT AUDIO ONLINE");
+          } catch (e) {
+            showToast("AUDIO UNAVAILABLE IN THIS VIEW");
+          }
+        } else {
+          if (audioCtx && audioGain) {
+            audioGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            audioGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+          }
+          audioOn = false;
+          showToast("AUDIO MUTED");
+        }
+      }
+
+      // Pointer drag handlers for Observatory canvas and Fullscreen canvas
+      function bindDrag(canvasEl, targetName) {
+        let dragging = false, lx = 0, ly = 0;
+        canvasEl.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          lx = e.clientX;
+          ly = e.clientY;
+          canvasEl.setPointerCapture(e.pointerId);
+        });
+        canvasEl.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - lx;
+          const dy = e.clientY - ly;
+          lx = e.clientX;
+          ly = e.clientY;
+          cam.targetYaw += dx * 0.0055;
+          cam.targetPitch = Math.max(-1.32, Math.min(1.32, cam.targetPitch + dy * 0.0055));
+          cam.velYaw = dx * 0.0009;
+          cam.velPitch = dy * 0.0009;
+        });
+        canvasEl.addEventListener("pointerup", () => { dragging = false; });
+        canvasEl.addEventListener("pointercancel", () => { dragging = false; });
+        canvasEl.addEventListener("dblclick", (e) => {
+          const rect = canvasEl.getBoundingClientRect();
+          spawnSupernova(targetName, e.clientX - rect.left, e.clientY - rect.top);
+        });
+      }
+      bindDrag(obsCanvas, "obs");
+      bindDrag(bgCanvas, "bg");
+
+      // Only capture wheel zoom when in Fullscreen 3D mode (never hijacks normal website scroll!)
+      bgCanvas.addEventListener("wheel", (e) => {
+        if (!isFullscreen) return;
+        e.preventDefault();
+        cam.targetZoom = Math.max(0.48, Math.min(2.5, cam.targetZoom * Math.exp(-e.deltaY * 0.0011)));
+      }, { passive: false });
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollRatio = window.scrollY / maxScroll;
+      }, { passive: true });
+
+      // Wire buttons
+      document.querySelectorAll("[data-scene]").forEach((btn) => {
+        btn.addEventListener("click", () => switchScene(btn.dataset.scene));
+      });
+      document.getElementById("nav-warp").addEventListener("click", toggleWarp);
+      document.getElementById("hero-warp").addEventListener("click", toggleWarp);
+      document.getElementById("lab-warp").addEventListener("click", toggleWarp);
+      document.getElementById("fs-warp").addEventListener("click", toggleWarp);
+
+      document.getElementById("nav-fullscreen").addEventListener("click", () => setFullscreen(true));
+      document.getElementById("btn-expand-3d").addEventListener("click", () => setFullscreen(true));
+      document.getElementById("btn-exit-fs").addEventListener("click", () => setFullscreen(false));
+
+      document.getElementById("hero-audio").addEventListener("click", toggleAudio);
+      document.getElementById("lab-audio").addEventListener("click", toggleAudio);
+
+      document.getElementById("obs-supernova").addEventListener("click", () => spawnSupernova("obs", obsW * 0.5, obsH * 0.48));
+      document.getElementById("lab-supernova").addEventListener("click", () => {
+        spawnSupernova("bg", bgW * 0.52, bgH * 0.44);
+        spawnSupernova("obs", obsW * 0.5, obsH * 0.48);
+      });
+      document.getElementById("fs-supernova").addEventListener("click", () => spawnSupernova("bg", bgW * 0.5, bgH * 0.48));
+
+      const btnOrbit = document.getElementById("obs-orbit");
+      btnOrbit.addEventListener("click", () => {
+        autoOrbit = !autoOrbit;
+        btnOrbit.classList.toggle("active", autoOrbit);
+      });
+      document.getElementById("obs-reset").addEventListener("click", () => {
+        const cfg = SCENES[currentScene];
+        cam.targetYaw = cfg.defaultYaw;
+        cam.targetPitch = cfg.defaultPitch;
+        cam.targetZoom = cfg.defaultZoom;
+      });
+
+      document.getElementById("btn-prev-poi").addEventListener("click", () => selectPoi(currentPoiIdx - 1, true));
+      document.getElementById("btn-next-poi").addEventListener("click", () => selectPoi(currentPoiIdx + 1, true));
+
+      // Atlas category filter + Jump to 3D buttons
+      document.querySelectorAll("#atlas-filters .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.dataset.filter;
+          document.querySelectorAll("#atlas-filters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".atlas-card").forEach((card) => {
+            card.style.display = (cat === "all" || card.dataset.cat === cat) ? "flex" : "none";
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-jump-scene]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchScene(btn.dataset.jumpScene, parseInt(btn.dataset.jumpPoi || "0", 10));
+          document.getElementById("observatory").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      // Lab sliders
+      document.getElementById("slider-speed").addEventListener("input", (e) => {
+        speedMult = parseFloat(e.target.value);
+        document.getElementById("val-speed").textContent = `${speedMult.toFixed(1)}×`;
+      });
+      document.getElementById("slider-nebula").addEventListener("input", (e) => {
+        nebulaMult = parseFloat(e.target.value);
+        document.getElementById("val-nebula").textContent = `${Math.round(nebulaMult * 100)}%`;
+      });
+      document.getElementById("slider-density").addEventListener("input", (e) => {
+        densityMult = parseFloat(e.target.value);
+        document.getElementById("val-density").textContent = `${Math.round(densityMult * 100)}%`;
+      });
+
+      // Interstellar Voyage Calculator
+      const DEST_KM = {
+        moon: { km: 384400, label: "384,400 km", note: "Apollo 11 crossed this cislunar gap in roughly 3 days." },
+        mars: { km: 5.46e7, label: "54.6M km", note: "At closest opposition, Mars is our most accessible planetary frontier." },
+        saturn: { km: 1.2e9, label: "1.20B km", note: "Cassini took 7 years using planetary gravity assists to enter Saturn orbit." },
+        alpha: { km: 4.134e13, label: "4.37 ly", note: "Alpha Centauri is the closest star system beyond our Sun, home to Proxima b." },
+        orion: { km: 1.271e16, label: "1,344 ly", note: "The closest massive star-forming nebula visible to the naked eye from Earth." },
+        sgra: { km: 2.523e17, label: "26,670 ly", note: "The supermassive gravitational anchor at the heart of the Milky Way." },
+        andromeda: { km: 2.403e19, label: "2.54M ly", note: "Our nearest major spiral neighbor, bound to merge with the Milky Way in 4.5 billion years." }
+      };
+      const DRIVE_KMS = {
+        voyager: 17,
+        parker: 192,
+        fusion: 29979.2458,
+        light: 299792.458,
+        warp: 299792458
+      };
+
+      function formatDuration(sec) {
+        if (sec < 60) return `${sec.toFixed(1)} sec`;
+        if (sec < 3600) return `${(sec / 60).toFixed(1)} min`;
+        if (sec < 86400) return `${(sec / 3600).toFixed(1)} hr`;
+        const days = sec / 86400;
+        if (days < 365.25) return `${days.toFixed(1)} days`;
+        const yrs = days / 365.25;
+        if (yrs < 1000) return `${yrs.toFixed(1)} yr`;
+        if (yrs < 1e6) return `${(yrs / 1e3).toFixed(1)} kyr`;
+        if (yrs < 1e9) return `${(yrs / 1e6).toFixed(2)} Myr`;
+        return `${(yrs / 1e9).toFixed(2)} Gyr`;
+      }
+
+      function updateCalculator() {
+        const dest = DEST_KM[document.getElementById("calc-dest").value];
+        const kms = DRIVE_KMS[document.getElementById("calc-drive").value];
+        const flightSec = dest.km / kms;
+        const lightSec = dest.km / 299792.458;
+        document.getElementById("calc-time").textContent = formatDuration(flightSec);
+        document.getElementById("calc-dist").textContent = dest.label;
+        document.getElementById("calc-lag").textContent = formatDuration(lightSec);
+        document.getElementById("calc-note").textContent = dest.note;
+      }
+      document.getElementById("calc-dest").addEventListener("change", updateCalculator);
+      document.getElementById("calc-drive").addEventListener("change", updateCalculator);
+      updateCalculator();
+
+      // Mission Dispatch newsletter form (client-side confirmation)
+      document.getElementById("dispatch-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("dispatch-email");
+        showToast(`DISPATCH CONFIRMED FOR ${input.value.toUpperCase()}`);
+        input.value = "";
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (e.code === "Space") { e.preventDefault(); toggleWarp(); }
+        else if (e.key === "1") switchScene("galaxy");
+        else if (e.key === "2") switchScene("blackhole");
+        else if (e.key === "3") switchScene("nebula");
+        else if (e.key === "4") switchScene("solar");
+        else if (e.key.toLowerCase() === "s") {
+          spawnSupernova(isFullscreen ? "bg" : "obs", (isFullscreen ? bgW : obsW) * 0.5, (isFullscreen ? bgH : obsH) * 0.48);
+        } else if (e.key === "Escape" && isFullscreen) {
+          setFullscreen(false);
+        }
+      });
+
+      // ============================================================
+      // 5. MAIN ANIMATION LOOP
+      // ============================================================
+      rebuildMarkers();
+      selectPoi(0, false);
+
+      let lastTime = performance.now();
+      let simTime = 0;
+
+      function updateObservatoryMarkers(t) {
+        const list = SCENES[currentScene].pois;
+        for (let i = 0; i < list.length; i++) {
+          const poi = list[i];
+          const el = poiEls[i];
+          if (!el) continue;
+          let pos = poi.pos;
+          if (currentScene === "solar" && typeof poi.planetIdx === "number" && poi.planetIdx >= 0) {
+            pos = PLANETS[poi.planetIdx]._pos || [0, 0, 0];
+          } else if (currentScene === "galaxy" && i > 0 && i < 3) {
+            const r = Math.hypot(poi.pos[0], poi.pos[2]);
+            const ang = Math.atan2(poi.pos[2], poi.pos[0]) + t * (0.16 / Math.pow(Math.max(r, 18), 0.62)) * speedMult;
+            pos = [Math.cos(ang) * r, poi.pos[1], Math.sin(ang) * r];
+          }
+          const p = projectPoint(pos[0], pos[1], pos[2], obsW, obsH, cam.yaw, cam.pitch, cam.zoom);
+          if (!p || p.sx < 24 || p.sx > obsW - 24 || p.sy < 24 || p.sy > obsH - 24) {
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+          } else {
+            el.style.left = `${p.sx.toFixed(1)}px`;
+            el.style.top = `${p.sy.toFixed(1)}px`;
+            el.style.opacity = "1";
+            el.style.pointerEvents = "auto";
+          }
+        }
+
+        const normYaw = (((cam.yaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+        const mins = Math.floor((normYaw / (Math.PI * 2)) * 24 * 60);
+        const cfg = SCENES[currentScene];
+        document.getElementById("tel-ra").textContent = `${String(Math.floor(mins / 60)).padStart(2, "0")}h ${String(mins % 60).padStart(2, "0")}m`;
+        document.getElementById("tel-dec").textContent = `${(-cam.pitch * (180 / Math.PI)).toFixed(1)}°`;
+        document.getElementById("tel-dist").textContent = `${(cfg.distScale / cam.zoom).toFixed(1)} ${cfg.distUnit}`;
+        document.getElementById("tel-vel").textContent = warpFactor > 0.02 ? `${(warpFactor * 14.8).toFixed(1)} ly/s` : `${(speedMult * 0.08).toFixed(2)} c`;
+      }
+
+      function stepEffects(dt) {
+        if (warpFactor > 0.01) {
+          for (let i = 0; i < warpStreaks.length; i++) {
+            warpStreaks[i].z -= warpStreaks[i].speed * (1 + warpFactor * 14) * dt * 28;
+            if (warpStreaks[i].z < 12) warpStreaks[i].z = 920;
+          }
+        }
+        if (Math.random() < 0.014 && meteors.length < 3) {
+          const fromLeft = Math.random() < 0.5;
+          meteors.push({
+            x: fromLeft ? -40 : bgW + 40,
+            y: Math.random() * bgH * 0.55,
+            vx: (fromLeft ? 1 : -1) * (10 + Math.random() * 10),
+            vy: 3.5 + Math.random() * 4.8,
+            life: 1.0
+          });
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx * dt * 60;
+          m.y += m.vy * dt * 60;
+          m.life -= dt * 0.72;
+          if (m.life <= 0) meteors.splice(i, 1);
+        }
+        for (let i = supernovae.length - 1; i >= 0; i--) {
+          const sn = supernovae[i];
+          sn.age += dt;
+          if (sn.age >= sn.maxAge) { supernovae.splice(i, 1); continue; }
+          for (let j = 0; j < sn.particles.length; j++) {
+            const pt = sn.particles[j];
+            pt.x += pt.vx * dt * 52;
+            pt.y += pt.vy * dt * 52;
+            pt.vx *= 0.985;
+            pt.vy *= 0.985;
+          }
+        }
+      }
+
+      function renderMeteorsOn(ctx) {
+        for (let i = 0; i < meteors.length; i++) {
+          const m = meteors[i];
+          const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 6, m.y - m.vy * 6);
+          g.addColorStop(0, `rgba(255,255,255,${m.life})`);
+          g.addColorStop(0.35, `rgba(120,220,255,${m.life * 0.6})`);
+          g.addColorStop(1, "rgba(120,220,255,0)");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6);
+          ctx.stroke();
+        }
+      }
+
+      function drawSceneOn(ctx, w, h, yaw, pitch, zoom, t, sceneKey) {
+        renderBackdrop(ctx, w, h, yaw, pitch, t, sceneKey);
+        if (sceneKey === "galaxy") renderGalaxyOn(ctx, w, h, yaw, pitch, zoom, t);
+        else if (sceneKey === "blackhole") renderBlackHoleOn(ctx, w, h, yaw, pitch, zoom, t);
+        else if (sceneKey === "nebula") renderNebulaOn(ctx, w, h, yaw, pitch, zoom, t);
+        else if (sceneKey === "solar") renderSolarOn(ctx, w, h, yaw, pitch, zoom, t);
+        renderWarpOn(ctx, w, h, 0.016);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        simTime += dt;
+
+        warpFactor += ((warpMode ? 1 : 0) - warpFactor) * Math.min(1, dt * 4.5);
+
+        if (autoOrbit) cam.targetYaw += dt * (0.08 + warpFactor * 0.24);
+        cam.targetYaw += cam.velYaw;
+        cam.targetPitch = Math.max(-1.32, Math.min(1.32, cam.targetPitch + cam.velPitch));
+        cam.velYaw *= 0.92;
+        cam.velPitch *= 0.92;
+        cam.yaw += (cam.targetYaw - cam.yaw) * Math.min(1, dt * 7.5);
+        cam.pitch += (cam.targetPitch - cam.pitch) * Math.min(1, dt * 7.5);
+        cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 7.5);
+
+        stepEffects(dt);
+
+        // 1. Render full-page background canvas (or interactive Fullscreen 3D mode)
+        if (isFullscreen) {
+          drawSceneOn(bgCtx, bgW, bgH, cam.yaw, cam.pitch, cam.zoom, simTime, currentScene);
+          renderMeteorsOn(bgCtx);
+          renderEffectsOn(bgCtx, "bg");
+        } else {
+          const heroYaw = 0.32 + simTime * 0.045 * speedMult + scrollRatio * 1.4;
+          const heroPitch = 0.44 + scrollRatio * 0.28;
+          renderBackdrop(bgCtx, bgW, bgH, heroYaw, heroPitch, simTime, "galaxy");
+          // Position the sweeping spiral galaxy heroically toward the upper-right of the landing page
+          renderGalaxyOn(bgCtx, bgW, bgH, heroYaw, heroPitch, 1.12, simTime, bgW * 0.2, -bgH * 0.06, 0.65);
+          renderWarpOn(bgCtx, bgW, bgH, dt);
+          renderMeteorsOn(bgCtx);
+          renderEffectsOn(bgCtx, "bg");
+
+          // 2. Render Observatory embedded canvas only when near viewport for high performance
+          const rect = obsViewport.getBoundingClientRect();
+          if (rect.bottom > -120 && rect.top < window.innerHeight + 120) {
+            if (Math.abs(rect.width - obsW) > 2) resizeCanvases();
+            drawSceneOn(obsCtx, obsW, obsH, cam.yaw, cam.pitch, cam.zoom, simTime, currentScene);
+            renderEffectsOn(obsCtx, "obs");
+            updateObservatoryMarkers(simTime);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Immediate synchronous first paint
+      renderBackdrop(bgCtx, bgW, bgH, 0.35, 0.45, 0.2, "galaxy");
+      renderGalaxyOn(bgCtx, bgW, bgH, 0.35, 0.45, 1.12, 0.2, bgW * 0.2, -bgH * 0.06, 0.65);
+      drawSceneOn(obsCtx, obsW, obsH, cam.yaw, cam.pitch, cam.zoom, 0.2, currentScene);
+      updateObservatoryMarkers(0.2);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
